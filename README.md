@@ -8,6 +8,11 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 
 ## Features
 
+- Responsive landing page with a gradient hero and animated six-part CIN visual.
+- Start Checking scrolls to the tool; Try Examples loads and validates the original sample batch.
+- Four feature cards and a three-step guide explain the workflow.
+- CSS-only visual effects and scroll reveals respect the device’s reduced-motion preference.
+
 - Validate CINs and LLPINs from the same input box.
 - Paste a single identifier or a list of up to 10,000 entries.
 - Accept newline, comma, semicolon and tab-separated input.
@@ -65,6 +70,14 @@ python3 -m http.server 8000
 Then open [http://localhost:8000](http://localhost:8000).
 
 If the browser blocks clipboard access, the app provides a fallback and the CSV download is still available.
+
+## How to use the landing page
+
+- Click **Start Checking** to scroll to the existing checker.
+- Click **Try Examples** to load the original 22 example identifiers, validate them automatically and move to the checker.
+- The six glass cards show an illustrative CIN split into listing status, industry, state, year, type and registration number. They do not verify any actual company.
+
+The landing page uses CSS gradients, shapes, floating cards and a small JavaScript IntersectionObserver for scroll reveals. There are no external images, fonts, frameworks or libraries. Animations are disabled when reduced motion is enabled, and the checker is usable if scroll observation is not supported.
 
 ## How to upload and find identifiers
 
@@ -239,7 +252,7 @@ More test examples:
 | HELLO | Invalid - unsupported identifier |
 | ABCDE1234F | Invalid - PAN-like input |
 
-The 62 planned validation cases were run against the JavaScript logic in Node.js and passed. The example counts, filters, unique valid list, duplicate handling for 10,000 entries and CSV escaping were also checked at the logic level. The original version was also tested locally by the project owner, including the example counts and mobile layout. After the final update, all 62 validation cases were run again and passed. Automated logic checks also passed for CSV/TXT upload handling, known CSV headers, quoted fields, combined search and filters, the 10,000-entry limit and print-report content across pages. These checks used Node.js with a simulated DOM; a final local browser smoke test of the new controls and print preview is still recommended.
+The 62 planned validation cases were run against the JavaScript logic in Node.js and passed. The example counts, filters, unique valid list, duplicate handling for 10,000 entries and CSV escaping were also checked at the logic level. The original version was also tested locally by the project owner, including the example counts and mobile layout. After the final update, all 62 validation cases were run again and passed. Automated logic checks also passed for CSV/TXT upload handling, known CSV headers, quoted fields, combined search and filters, the 10,000-entry limit and print-report content across pages. These checks used Node.js with a simulated DOM; a final local browser smoke test of the new controls and print preview is still recommended. After adding the landing page, all 62 validation cases were rerun and passed, along with the original example summary, the landing Try Examples action, search, upload, batch limits and print report logic. The new landing layout, smooth scrolling and animations should be checked in a real browser before publishing.
 
 ## Assumptions and limitations
 

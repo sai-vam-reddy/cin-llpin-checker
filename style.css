@@ -394,3 +394,345 @@ textarea:focus {
     .print-table th:nth-child(8) { width: 24%; }
     .print-table tr { break-inside: avoid; page-break-inside: avoid; }
 }
+
+/* 13. Home / landing section
+   All new styles are separate from the existing checker.
+   No external fonts, images or animation libraries are used. */
+.landing-container { width: min(1250px, 92%); }
+.landing-hero {
+    isolation: isolate;
+    padding: 0 0 76px;
+    background:
+        radial-gradient(ellipse at 85% 20%, rgba(14, 159, 138, .23), transparent 52%),
+        linear-gradient(115deg, #0B1F3A 12%, #0D324A 56%, #0B655F 100%);
+}
+.landing-hero::before {
+    z-index: -1;
+    right: -150px;
+    top: -300px;
+    width: 700px;
+    height: 700px;
+    border-color: #b6eee91c;
+    box-shadow: 0 0 0 68px #b6eee908, 0 0 0 136px #b6eee906;
+}
+.landing-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(#ffffff07 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff07 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: linear-gradient(90deg, transparent 20%, #000 85%);
+    pointer-events: none;
+}
+.hero-glow {
+    position: absolute;
+    z-index: -1;
+    width: min(570px, 80vw);
+    aspect-ratio: 1;
+    top: -170px;
+    right: 1%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #39e2c421, #0e9f8a07 45%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Compact navigation, then a two-column hero. */
+.landing-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 0;
+    border-bottom: 1px solid #ffffff1c;
+}
+.landing-nav .brand { margin: 0; color: #DCE9F4; }
+.landing-nav .brand-icon {
+    background: #56DFC7;
+    box-shadow: 0 3px 16px #0e9f8a30;
+}
+.landing-nav nav { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; }
+.landing-nav a {
+    text-decoration: none;
+    color: #E0EAED;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.landing-nav a:hover { color: #89F5DD; }
+.landing-hero :focus-visible { outline: 3px solid #A1F3E2; outline-offset: 5px; }
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 76px);
+    padding: clamp(48px, 6.3vw, 86px) 0 0;
+}
+.hero-copy { min-width: 0; }
+.landing-hero .hero-copy h1 {
+    font-size: clamp(47px, 5.6vw, 78px);
+    font-weight: 760;
+    line-height: 1.02;
+    letter-spacing: -.055em;
+    margin: 0 0 22px;
+    color: #F7FBFE;
+}
+.hero-copy h1 span {
+    color: #78E5D2;
+    background: linear-gradient(110deg, #99EFDC, #50C9B9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.hero-copy .header-description {
+    font-size: clamp(15px, 1.55vw, 19px);
+    max-width: 490px;
+    color: #D9E6ED;
+    line-height: 1.65;
+}
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 0;
+}
+.hero-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-height: 50px;
+    padding: 12px 21px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.3;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .25s, box-shadow .25s, border-color .25s, transform .25s;
+}
+.hero-primary { background: #79E8D2; color: #0B1F3A; box-shadow: 0 7px 24px #0e9f8a35; }
+.hero-primary:hover { background: #A0F5E4; box-shadow: 0 9px 28px #0e9f8a55; transform: translateY(-2px); }
+.hero-secondary { background: #ffffff08; border-color: #d8f4ed60; color: #F4FAFD; }
+.hero-secondary:hover { background: #ffffff16; border-color: #9DE8D9; transform: translateY(-2px); }
+.hero-button:active { transform: translateY(0); }
+.hero-primary span { font-size: 19px; line-height: 1; }
+.hero-copy .disclaimer { color: #BCD5DA; margin-top: 18px; font-size: 12px; max-width: 460px; }
+
+/* Floating CIN cards. A low-contrast glass surface keeps the visual professional. */
+.hero-visual {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+    padding: clamp(16px, 2.5vw, 30px);
+    background: linear-gradient(150deg, #e1fff014, #072a3d3b);
+    border: 1px solid #a5ebdb40;
+    border-radius: 23px;
+    box-shadow: 0 24px 70px #00152345, inset 0 1px 0 #d4ffee20;
+}
+.hero-visual figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 21px;
+}
+.visual-heading {
+    color: #D4EEE9;
+    font-weight: 650;
+    font-size: 13px;
+}
+.visual-code {
+    display: block;
+    font: 700 clamp(15px, 1.9vw, 25px)/1.4 Consolas, Monaco, monospace;
+    color: #EFFDF9;
+    letter-spacing: .035em;
+    overflow-wrap: anywhere;
+}
+.hero-parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 13px;
+}
+.hero-part {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 95px;
+    min-width: 0;
+    padding: 15px 11px;
+    border: 1px solid #b1f3e43d;
+    border-radius: 13px;
+    background: linear-gradient(155deg, #bbffef1e 0%, #ffffff08 100%);
+    box-shadow: 0 8px 16px #061d2b26, inset 0 1px 0 #d4ffee16;
+}
+.hero-part-code {
+    display: block;
+    color: #F2FFF9;
+    font: 750 clamp(18px, 2.1vw, 28px)/1.25 Consolas, Monaco, monospace;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+.hero-part-label { color: #B8E2DB; font-size: 12px; font-weight: 600; }
+.part-float-a, .part-float-f { border-color: #6AE1CD78; background: linear-gradient(150deg, #49d6bc27, #b4ffea10); }
+.visual-note { color: #B9D8D6; margin-top: 21px; font-size: 12px; }
+
+/* The steps and features sit above the unchanged checker. */
+.landing-intro { width: 100%; }
+.landing-features {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: -29px;
+}
+.landing-feature {
+    background: #FFFFFF;
+    border: 1px solid #DFE6EE;
+    border-top: 3px solid #0E9F8A;
+    border-radius: 13px;
+    box-shadow: 0 9px 28px rgba(11, 31, 58, .07);
+    padding: 21px 19px 23px;
+}
+.landing-feature h2 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -.15px;
+    color: var(--navy);
+    margin-bottom: 7px;
+}
+.landing-feature p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.how-section { padding: 42px 0 35px; scroll-margin-top: 24px; }
+.how-section > h2 { font-size: 25px; font-weight: 720; color: var(--navy); letter-spacing: -.6px; margin-bottom: 20px; }
+.how-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.how-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+}
+.step-number {
+    background: #D9F4EF;
+    color: #08796B;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    font-size: 16px;
+    font-weight: 750;
+}
+.how-steps h3 { margin: 1px 0 3px; color: var(--navy); font-size: 16px; font-weight: 700; }
+.how-steps p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.main-content { margin-top: 0; }
+#checker { scroll-margin-top: 24px; }
+
+/* Brief entrance effects, slow floats and a soft animated background glow.
+   The intersection observer adds the reveal classes only when supported. */
+@keyframes hero-enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes card-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+@keyframes soft-glow {
+    0%, 100% { transform: translate(0, 0) scale(1); opacity: .8; }
+    50% { transform: translate(-24px, 22px) scale(1.1); opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    .hero-copy { animation: hero-enter .85s ease-out both; }
+    .hero-visual { animation: hero-enter .9s .12s ease-out both; }
+    .hero-glow { animation: soft-glow 13s ease-in-out infinite; }
+    .hero-part { animation: card-float 7s ease-in-out infinite; }
+    .part-float-a { animation-delay: -.8s; }
+    .part-float-b { animation-delay: -2.8s; }
+    .part-float-c { animation-delay: -4.1s; }
+    .part-float-d { animation-delay: -5.2s; }
+    .part-float-e { animation-delay: -1.7s; }
+    .part-float-f { animation-delay: -3.6s; }
+
+    [data-reveal].reveal-ready { opacity: 0; transform: translateY(13px); transition: opacity .6s ease-out, transform .6s ease-out; }
+    [data-reveal].reveal-ready:nth-child(2) { transition-delay: .09s; }
+    [data-reveal].reveal-ready:nth-child(3) { transition-delay: .17s; }
+    [data-reveal].reveal-ready:nth-child(4) { transition-delay: .25s; }
+    [data-reveal].reveal-ready.reveal-visible { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero-copy, .hero-visual, .hero-part, .hero-glow, [data-reveal] {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+}
+
+/* Landing section on tablets and phones. */
+@media (max-width: 960px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 28px; }
+    .landing-hero .hero-copy h1 { font-size: clamp(42px, 6vw, 60px); }
+    .hero-part { min-height: 83px; padding: 12px 10px; }
+    .landing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+    .landing-hero { padding-bottom: 60px; }
+    .landing-nav { padding: 16px 0; }
+    .landing-nav nav { gap: 12px; }
+    .landing-nav .brand { font-size: 10px; letter-spacing: .6px; }
+    .landing-nav .brand-icon { width: 29px; height: 29px; }
+    .landing-nav a { font-size: 12px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; padding-top: 44px; }
+    .landing-hero .hero-copy h1 { font-size: clamp(43px, 9.5vw, 63px); }
+    .hero-copy .header-description { max-width: 540px; }
+    .hero-visual { max-width: 560px; width: 100%; justify-self: center; border-radius: 19px; }
+    .visual-code { font-size: clamp(16px, 4.4vw, 23px); }
+    .hero-part-code { font-size: clamp(18px, 4.6vw, 26px); }
+    .hero-part { min-height: 90px; }
+    .how-section { padding: 32px 0; }
+    .how-steps { grid-template-columns: minmax(0, 1fr); gap: 19px; }
+}
+@media (max-width: 480px) {
+    .landing-container { width: 92%; }
+    .landing-nav { flex-wrap: wrap; gap: 12px; }
+    .landing-nav nav { gap: 18px; }
+    .hero-actions { gap: 10px; margin-top: 24px; }
+    .hero-button { flex: 1 1 145px; padding: 12px; min-height: 48px; }
+    .hero-visual { padding: 16px; }
+    .hero-visual figcaption { padding-bottom: 16px; }
+    .hero-parts { gap: 9px; }
+    .hero-part { padding: 11px 8px; min-height: 78px; }
+    .hero-part-label { font-size: 11px; }
+    .visual-note { margin-top: 16px; }
+    .landing-features { gap: 10px; }
+    .landing-feature { padding: 15px 13px; }
+    .landing-feature h2 { font-size: 14px; }
+    .landing-feature p { font-size: 12px; }
+    .how-section > h2 { font-size: 22px; }
+}
+@media (max-width: 350px) {
+    .landing-features { grid-template-columns: minmax(0, 1fr); }
+    .hero-part-code { font-size: 16px; }
+}
+/* Do not include the landing page when printing a validation report. */
+@media print { .landing-intro { display: none !important; } }

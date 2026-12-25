@@ -993,7 +993,7 @@ function printReport() {
 }
 
 // 25. Load sample data and clear the application.
-function loadExamples() {
+function loadExamples(focusInput = true) {
     uploadRequest++;
     resetSearch();
     identifierInput.value = EXAMPLES;
@@ -1004,7 +1004,7 @@ function loadExamples() {
     resultsBody.replaceChildren();
 
     showInputMessage("Examples loaded. Click Check identifiers to validate them.", "success");
-    identifierInput.focus();
+    if (focusInput) identifierInput.focus();
 }
 
 function clearAll() {
@@ -1093,3 +1093,40 @@ identifierInput.addEventListener("keydown", event => {
 });
 
 updateInputCount();
+
+
+// 27. Landing page controls.
+// Start Checking is a normal anchor link. Try Examples runs the same
+// example data through the existing validation function automatically.
+$("heroExamples").addEventListener("click", () => {
+    loadExamples(false);
+    checkIdentifiers();
+    const checker = $("checker");
+    checker.focus({ preventScroll: true });
+    checker.scrollIntoView({ block: "start" });
+});
+
+// Only hide a card for its entrance effect if the browser supports
+// scroll observation and the user has not requested reduced motion.
+function setupLandingAnimations() {
+    if (typeof IntersectionObserver !== "function") return;
+    if (typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cards = document.querySelectorAll("[data-reveal]");
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("reveal-visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    cards.forEach(card => {
+        card.classList.add("reveal-ready");
+        observer.observe(card);
+    });
+}
+
+setupLandingAnimations();

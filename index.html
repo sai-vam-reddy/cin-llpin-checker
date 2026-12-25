@@ -10,17 +10,120 @@
     <script src="script.js" defer></script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="container">
-            <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> CORPORATE IDENTITY TOOLS</div>
-            <h1>CIN &amp; LLPIN Checker</h1>
-            <p class="header-description">Paste a list of identifiers to check their format, get exact validation reasons and decode the company or LLP, listing status, state, incorporation year and type.</p>
-            <p class="disclaimer">Format and logical checks only. Not verified against MCA records.</p>
+    <header class="site-header landing-hero" id="home">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="container landing-container">
+            <div class="landing-nav">
+                <div class="brand">
+                    <span class="brand-icon" aria-hidden="true">✓</span>
+                    CORPORATE IDENTITY TOOLS
+                </div>
+                <nav aria-label="Main navigation">
+                    <a href="#how-it-works">How it works</a>
+                    <a href="#checker">Checker</a>
+                </nav>
+            </div>
+
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <h1>CIN &amp; LLPIN<br><span>Checker</span></h1>
+                    <p class="header-description">Validate corporate identifiers in seconds, with clear error reasons and a detailed breakdown.</p>
+                    <div class="hero-actions">
+                        <a class="hero-button hero-primary" href="#checker">Start Checking <span aria-hidden="true">↓</span></a>
+                        <button class="hero-button hero-secondary" type="button" id="heroExamples">Try Examples</button>
+                    </div>
+                    <p class="disclaimer">Format and logical checks only. Not verified against MCA records.</p>
+                </div>
+
+                <!-- The visual uses CSS glass cards only, with no image assets. -->
+                <figure class="hero-visual" aria-labelledby="heroVisualLabel">
+                    <figcaption id="heroVisualLabel">
+                        <span class="visual-heading">Explore a CIN</span>
+                        <span class="visual-code">L17110MH1973PLC019786</span>
+                    </figcaption>
+
+                    <div class="hero-parts">
+                        <div class="hero-part part-float-a">
+                            <span class="hero-part-code">L</span>
+                            <span class="hero-part-label">Listed</span>
+                        </div>
+                        <div class="hero-part part-float-b">
+                            <span class="hero-part-code">17110</span>
+                            <span class="hero-part-label">Industry</span>
+                        </div>
+                        <div class="hero-part part-float-c">
+                            <span class="hero-part-code">MH</span>
+                            <span class="hero-part-label">State</span>
+                        </div>
+                        <div class="hero-part part-float-d">
+                            <span class="hero-part-code">1973</span>
+                            <span class="hero-part-label">Year</span>
+                        </div>
+                        <div class="hero-part part-float-e">
+                            <span class="hero-part-code">PLC</span>
+                            <span class="hero-part-label">Type</span>
+                        </div>
+                        <div class="hero-part part-float-f">
+                            <span class="hero-part-code">019786</span>
+                            <span class="hero-part-label">Reg No</span>
+                        </div>
+                    </div>
+                    <p class="visual-note">21 characters · 6 parts · Example format</p>
+                </figure>
+            </div>
         </div>
     </header>
 
+    <div class="landing-intro">
+        <section class="container landing-container landing-features" aria-label="Checker features">
+            <article class="landing-feature" data-reveal>
+                <h2>Bulk checking</h2>
+                <p>Up to 10,000 identifiers in one batch.</p>
+            </article>
+            <article class="landing-feature" data-reveal>
+                <h2>Exact error reasons</h2>
+                <p>Know which parts are incorrect.</p>
+            </article>
+            <article class="landing-feature" data-reveal>
+                <h2>CSV upload &amp; download</h2>
+                <p>Import lists and export results.</p>
+            </article>
+            <article class="landing-feature" data-reveal>
+                <h2>Private by design</h2>
+                <p>Your data stays in your browser.</p>
+            </article>
+        </section>
+
+        <section class="container landing-container how-section" id="how-it-works" aria-labelledby="howTitle">
+            <h2 id="howTitle">How it works</h2>
+            <ol class="how-steps">
+                <li data-reveal>
+                    <span class="step-number" aria-hidden="true">1</span>
+                    <div>
+                        <h3>Paste your list</h3>
+                        <p>Enter CINs or LLPINs, or upload a file.</p>
+                    </div>
+                </li>
+                <li data-reveal>
+                    <span class="step-number" aria-hidden="true">2</span>
+                    <div>
+                        <h3>Click Check</h3>
+                        <p>See the status and exact reasons.</p>
+                    </div>
+                </li>
+                <li data-reveal>
+                    <span class="step-number" aria-hidden="true">3</span>
+                    <div>
+                        <h3>Download report</h3>
+                        <p>Export a CSV or save a PDF.</p>
+                    </div>
+                </li>
+            </ol>
+        </section>
+    </div>
+
     <main class="container main-content">
-        <section class="panel input-panel" aria-labelledby="inputTitle">
+        <section class="panel input-panel" id="checker" tabindex="-1" aria-labelledby="inputTitle">
             <div class="section-heading">
                 <div>
                     <h2 id="inputTitle">Enter your identifiers</h2>
