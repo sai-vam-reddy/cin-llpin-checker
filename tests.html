@@ -65,6 +65,17 @@
             <p class="test-summary" id="workflowSummary" role="status"></p>
             <ul class="workflow-list" id="workflowRows"></ul>
         </section>
+        <section class="panel test-panel">
+            <div class="test-top">
+                <div>
+                    <h2>Responsive layout checks</h2>
+                    <p id="viewportSummary" role="status">Run on GitHub Pages or a local HTTP server to check real browser layout.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="runViewportTests">Check mobile layout</button>
+            </div>
+            <p>Checks five phone/tablet widths, desktop table visibility and a long malformed identifier for horizontal overflow, compact cards and expand/collapse behaviour.</p>
+            <ul class="workflow-list" id="viewportRows"></ul>
+        </section>
     </main>
     <script>
         // This runner uses the actual parseInput, validateAll and report
@@ -313,9 +324,121 @@
                 checks.filter(c => c.passed).length + "/" + checks.length + " workflow checks passed";
         }
 
+        // A real browser, not the validation simulator, measures the page in
+        // a same-origin iframe at several viewport sizes.
+        async function runViewportTests() {
+            const button = document.getElementById("runViewportTests");
+            const summary = document.getElementById("viewportSummary");
+            const output = document.getElementById("viewportRows");
+            button.disabled = true;
+            output.replaceChildren();
+            summary.textContent = "Checking viewport sizes…";
+
+            const frame = document.createElement("iframe");
+            frame.title = "Temporary checker layout test";
+            frame.setAttribute("aria-hidden", "true");
+            frame.tabIndex = -1;
+            frame.style.cssText = "position:fixed;left:-12000px;top:0;width:320px;height:800px;border:0;pointer-events:none;";
+            const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+            const checks = [];
+            function record(description, passed) {
+                checks.push(passed);
+                const item = document.createElement("li");
+                const status = document.createElement("span");
+                status.className = passed ? "pass" : "fail";
+                status.textContent = passed ? "PASS — " : "FAIL — ";
+                item.appendChild(status);
+                item.appendChild(document.createTextNode(description));
+                output.appendChild(item);
+            }
+
+            try {
+                await new Promise((resolve, reject) => {
+                    const timeout = setTimeout(() => reject(new Error("Checker page did not load.")), 10000);
+                    frame.addEventListener("load", () => { clearTimeout(timeout); resolve(); }, { once: true });
+                    frame.src = "index.html";
+                    document.body.appendChild(frame);
+                });
+
+                const child = frame.contentWindow;
+                const doc = child.document;
+                child.loadExamples(false);
+                child.checkIdentifiers();
+
+                const noOverflow = () => {
+                    const root = doc.documentElement;
+                    const wrapper = doc.querySelector(".table-wrapper");
+                    return root.scrollWidth <= root.clientWidth + 1 &&
+                        wrapper.scrollWidth <= wrapper.clientWidth + 1;
+                };
+
+                for (const width of [320, 375, 390, 430, 768, 1024]) {
+                    frame.style.width = width + "px";
+                    await wait(100);
+                    const table = doc.querySelector(".results-table");
+                    const mobile = doc.getElementById("mobileResults");
+                    const mobileVisible = child.getComputedStyle(mobile).display !== "none";
+                    const tableVisible = child.getComputedStyle(table).display !== "none";
+
+                    if (width > 900) {
+                        record(width + "px: desktop table visible, compact cards hidden, no page overflow",
+                            tableVisible && !mobileVisible &&
+                            doc.documentElement.scrollWidth <= doc.documentElement.clientWidth + 1);
+                        continue;
+                    }
+
+                    const cards = Array.from(mobile.querySelectorAll(".mobile-result"));
+                    const toggle = cards[0].querySelector(".mobile-card-toggle");
+                    const panel = cards[0].querySelector(".mobile-card-panel");
+                    const reason = mobile.querySelector(".mobile-quick-reason");
+                    const initiallyCollapsed = cards.length === 22 && cards.every(card =>
+                        card.querySelector(".mobile-card-toggle").getAttribute("aria-expanded") === "false");
+                    const collapsedHeight = cards[0].getBoundingClientRect().height;
+                    const initial = mobileVisible && !tableVisible && initiallyCollapsed &&
+                        reason && reason.textContent.trim().length > 0 &&
+                        reason.getBoundingClientRect().width > 0 && noOverflow();
+                    toggle.click();
+                    await wait(320);
+                    const expanded = toggle.getAttribute("aria-expanded") === "true" &&
+                        panel.getAttribute("aria-hidden") === "false" &&
+                        panel.querySelectorAll(".breakdown-part").length === 6 &&
+                        cards[0].getBoundingClientRect().height > collapsedHeight && noOverflow();
+                    toggle.click();
+                    await wait(320);
+                    const collapsed = toggle.getAttribute("aria-expanded") === "false" &&
+                        panel.getAttribute("aria-hidden") === "true" &&
+                        Math.abs(cards[0].getBoundingClientRect().height - collapsedHeight) <= 2;
+                    record(width + "px: compact cards, visible error preview, expand/collapse and no horizontal overflow",
+                        initial && expanded && collapsed);
+                }
+
+                // The smallest supported layout also has to handle unusually long input.
+                frame.style.width = "320px";
+                doc.getElementById("identifierInput").value = "A".repeat(300) + "\n" + L;
+                child.checkIdentifiers();
+                await wait(100);
+                const longCard = doc.querySelector("#mobileResults .mobile-result");
+                const longToggle = longCard.querySelector(".mobile-card-toggle");
+                const initial = noOverflow();
+                longToggle.click();
+                await wait(320);
+                const longPanel = longCard.querySelector(".mobile-card-panel");
+                record("320px: long malformed identifier has no overflow when collapsed or expanded",
+                    initial && longPanel.getAttribute("aria-hidden") === "false" && noOverflow());
+
+                summary.textContent = checks.filter(Boolean).length + "/" + checks.length + " real-browser viewport checks passed";
+            } catch (error) {
+                summary.textContent = "Layout checks could not run. Open tests.html on GitHub Pages or a local HTTP server, then try again. " + error.message;
+            } finally {
+                frame.remove();
+                button.disabled = false;
+            }
+        }
+
         // Defer the test run until the shared production script is loaded.
         document.addEventListener("DOMContentLoaded", () => {
             document.getElementById("runTests").addEventListener("click", runTestSuite);
+            document.getElementById("runViewportTests").addEventListener("click", runViewportTests);
             runTestSuite();
         });
     </script>

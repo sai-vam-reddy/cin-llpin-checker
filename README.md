@@ -33,7 +33,7 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 - Includes a small embedded favicon (no extra file or external asset).
 - Load sample data and clear the workspace.
 - Display large result sets using 50 results per page.
-- Show a desktop table and mobile-friendly result cards.
+- Show the full desktop table and compact expandable cards at phone/tablet widths. Invalid and Needs Review cards display the first reason plus the number of additional reasons. Tap the card to reveal the full decoded fields, error list and available breakdown.
 - Process all input locally in the browser without a backend or external libraries.
 
 ## Technology stack
@@ -243,6 +243,12 @@ Open `tests.html` directly in your browser or visit `/tests.html` on the deploye
 
 You can use **Run tests again** to repeat the checks during a demonstration.
 
+### Mobile results and responsive testing
+
+At widths of 900px and below, every result starts collapsed. Tap anywhere on a card summary to expand or collapse it. A short error or review reason remains visible on the closed card, and the full details are generated only when opened. Search, filters and pagination use the same results as the desktop table, and CSV/print reports still include all matching details. A new search, filter or page starts with collapsed cards.
+
+The test page also has a **Check mobile layout** button. Run it on the published GitHub Pages site or a local HTTP server (for example, `python3 -m http.server 8000`, then open `http://localhost:8000/tests.html`). This runs real-browser checks at 320, 375, 390, 430, 768 and 1024 pixels, covering visibility, card expansion/collapse and horizontal overflow, plus a long malformed identifier at 320 pixels. It is separate from the 62 validation and 14 office-workflow tests.
+
 
 Click **Load Examples** and then **Check identifiers**. The 22 built-in examples should return:
 
@@ -311,3 +317,5 @@ For official company or LLP verification, use the [Ministry of Corporate Affairs
 
 Validation happens inside the browser. The app does not send pasted identifiers to a server, store them in a database or use external libraries.
 
+
+The compact-card update was checked with the original 62 validation tests, all 14 office-workflow checks and simulated interactions covering the default collapsed state, visible error/review previews, card expansion/collapse, lazy details, both identifier breakdowns, filtering, search, pagination and clearing. The layout uses wrapping and min-width constraints; real-browser horizontal-overflow measurements are available via the viewport test button, but could not be executed in the development environment because the browser executable was unavailable.

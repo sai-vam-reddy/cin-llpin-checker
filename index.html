@@ -192,13 +192,14 @@
                 </div>
                 <div class="search-area">
                     <label for="resultSearch">Search results</label>
-                    <input type="search" id="resultSearch" placeholder="Identifier, state, type or error reason" autocomplete="off" aria-controls="resultsBody">
+                    <input type="search" id="resultSearch" placeholder="Identifier, state, type or error reason" autocomplete="off" aria-controls="resultsBody mobileResults">
                     <button type="button" class="btn btn-ghost btn-small" id="resetFilterButton">Reset filters</button>
                 </div>
                 <div class="result-information">
                     <div>
                         <p id="resultCount" aria-live="polite"></p>
                         <p class="export-scope">CSV exports all matching rows. Copy buttons use the full batch.</p>
+                        <p class="mobile-results-hint">Tap a result to expand its full details.</p>
                     </div>
                     <p id="actionMessage" role="status"></p>
                 </div>
@@ -219,6 +220,8 @@
                         </thead>
                         <tbody id="resultsBody" role="rowgroup"></tbody>
                     </table>
+                    <!-- Compact cards use the same filtered page of results as the desktop table. -->
+                    <div class="mobile-results" id="mobileResults" aria-label="Compact validation results"></div>
                     <div id="noResults" class="empty-state" hidden>No identifiers match your search or filter.</div>
                 </div>
                 <nav class="pagination" id="pagination" aria-label="Results pagination" hidden>

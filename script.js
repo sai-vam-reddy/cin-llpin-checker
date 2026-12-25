@@ -69,6 +69,7 @@ const $ = id => document.getElementById(id);
 const identifierInput = $("identifierInput");
 const resultsSection = $("resultsSection");
 const resultsBody = $("resultsBody");
+const mobileResults = $("mobileResults");
 let allResults = [];
 let activeFilter = "All";
 let currentPage = 1;
@@ -459,7 +460,7 @@ function createCell(label, content) {
     if (content instanceof Node) {
         cell.appendChild(content);
     } else {
-        // Wrap text so each mobile card has two clear columns.
+        // Wrap cell text to keep long desktop table values readable.
         cell.appendChild(createElement("div", "", content));
     }
     return cell;
@@ -472,15 +473,15 @@ function previewInput(value) {
 }
 
 // 13. Generate the status badge and optional tags.
-function createStatus(result) {
-    const wrapper = createElement("div");
+function createStatus(result, wrapperTag = "div") {
+    const wrapper = createElement(wrapperTag);
     const classes = { "Valid": "status-valid", "Invalid": "status-invalid", "Needs Review": "status-review" };
     const symbols = { "Valid": "✓", "Invalid": "×", "Needs Review": "!" };
 
     wrapper.appendChild(createElement("span", "status " + classes[result.status],
         symbols[result.status] + " " + result.status));
 
-    const tags = createElement("div", "tags");
+    const tags = createElement(wrapperTag, "tags");
 
     if (result.duplicate) {
         const tag = createElement("span", "tag", "Duplicate");
@@ -507,18 +508,9 @@ function getResultMessages(result) {
     return messages;
 }
 
-// 15. Generate the expandable, coloured identifier breakdown.
-function createBreakdown(result) {
-    const row = createElement("tr", "detail-row");
-    row.setAttribute("role", "row");
-    row.id = "breakdown-" + result.row;
-    row.hidden = true;
-
-    const cell = document.createElement("td");
-    cell.setAttribute("role", "cell");
-    cell.colSpan = 8;
-
-    cell.appendChild(createElement("h3", "breakdown-title", result.identifierType + " structure"));
+// 15. Build the same coloured breakdown for the desktop and mobile views.
+function appendBreakdownContent(container, result) {
+    container.appendChild(createElement("h3", "breakdown-title", result.identifierType + " structure"));
 
     const grid = createElement("div", "breakdown-grid");
 
@@ -530,7 +522,7 @@ function createBreakdown(result) {
         grid.appendChild(card);
     });
 
-    cell.appendChild(grid);
+    container.appendChild(grid);
 
     let note = result.identifierType === "LLPIN"
         ? "LLPIN does not encode listing status, state or incorporation year."
@@ -538,7 +530,20 @@ function createBreakdown(result) {
 
     if (result.status === "Invalid") note += " This input contains validation errors.";
 
-    cell.appendChild(createElement("p", "breakdown-note", note));
+    container.appendChild(createElement("p", "breakdown-note", note));
+}
+ 
+function createBreakdown(result) {
+    const row = createElement("tr", "detail-row");
+    row.setAttribute("role", "row");
+    row.id = "breakdown-" + result.row;
+    row.hidden = true;
+
+    const cell = document.createElement("td");
+    cell.setAttribute("role", "cell");
+    cell.colSpan = 8;
+    appendBreakdownContent(cell, result);
+
     row.appendChild(cell);
     return row;
 }
@@ -597,7 +602,112 @@ function createResultRow(result) {
     return { row, breakdown };
 }
 
-// 17. Render only 50 results at a time for large batches.
+// 17. Build full mobile details only when the user expands a compact card.
+function createMobileDetails(result) {
+    const content = createElement("div", "mobile-detail-content");
+
+    // Long malformed inputs remain accessible in the expanded preview.
+    content.appendChild(createElement("p", "mobile-detail-label", "Identifier"));
+    content.appendChild(createElement("p", "identifier mobile-expanded-id", previewInput(result.normalised)));
+
+    if (result.corrected) {
+        content.appendChild(createElement("p", "original-input",
+            "Original: " + JSON.stringify(previewInput(result.original))));
+    }
+
+    const fields = createElement("dl", "mobile-field-grid");
+    [
+        ["Company / LLP", result.entity],
+        ["Listed", result.listed],
+        ["State", result.state],
+        ["Year", result.year],
+        ["Type", result.companyType]
+    ].forEach(([label, value]) => {
+        const field = createElement("div", "mobile-field");
+        field.appendChild(createElement("dt", "", label));
+        field.appendChild(createElement("dd", "", value));
+        fields.appendChild(field);
+    });
+    content.appendChild(fields);
+
+    content.appendChild(createElement("h3", "mobile-detail-label", "Reasons / details"));
+    const reasons = createElement("ul", "reason-list");
+    getResultMessages(result).forEach(message => reasons.appendChild(createElement("li", "", message)));
+    content.appendChild(reasons);
+
+    if (result.parts.length > 0) {
+        const breakdown = createElement("div", "mobile-breakdown");
+        appendBreakdownContent(breakdown, result);
+        content.appendChild(breakdown);
+    }
+    return content;
+}
+
+// On a phone, show only the identifier, status and a short problem preview.
+// A full-width native button makes expansion accessible by touch or keyboard.
+function createMobileCard(result) {
+    const card = createElement("article", "mobile-result");
+    const toggle = createElement("button", "mobile-card-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+
+    const panel = createElement("div", "mobile-card-panel");
+    panel.id = "mobile-details-" + result.row;
+    panel.setAttribute("aria-hidden", "true");
+    toggle.setAttribute("aria-controls", panel.id);
+
+    const summary = createElement("span", "mobile-card-summary");
+    const topline = createElement("span", "mobile-card-topline");
+    topline.appendChild(createElement("span", "row-number", "ENTRY " + result.row));
+    const status = createStatus(result, "span");
+    status.className = "mobile-card-status";
+    topline.appendChild(status);
+    summary.appendChild(topline);
+    summary.appendChild(createElement("span", "identifier mobile-card-id", previewInput(result.normalised)));
+
+    // The first confirmed error or review warning is visible without opening.
+    const problems = [...result.errors, ...result.warnings];
+    if (problems.length > 0) {
+        const quickReason = createElement("span",
+            "mobile-quick-reason " + (result.status === "Invalid" ? "quick-invalid" : "quick-review"));
+        quickReason.appendChild(createElement("span", "quick-reason-text", problems[0]));
+        if (problems.length > 1) {
+            quickReason.appendChild(createElement("span", "quick-more", "+" + (problems.length - 1) + " more"));
+        }
+        summary.appendChild(quickReason);
+    }
+
+    const chevron = createElement("span", "mobile-chevron");
+    chevron.setAttribute("aria-hidden", "true");
+    const action = createElement("span", "sr-only", "Show full details");
+    toggle.appendChild(summary);
+    toggle.appendChild(chevron);
+    toggle.appendChild(action);
+
+    const inner = createElement("div", "mobile-panel-inner");
+    panel.appendChild(inner);
+    let detailsBuilt = false;
+    let isOpen = false;
+    toggle.addEventListener("click", () => {
+        isOpen = !isOpen;
+
+        if (isOpen && !detailsBuilt) {
+            inner.appendChild(createMobileDetails(result));
+            detailsBuilt = true;
+        }
+
+        card.classList.toggle("is-open", isOpen);
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        panel.setAttribute("aria-hidden", String(!isOpen));
+        action.textContent = isOpen ? "Hide full details" : "Show full details";
+    });
+
+    card.appendChild(toggle);
+    card.appendChild(panel);
+    return card;
+}
+
+// 18. Render only 50 results at a time for large batches.
 function renderResults() {
     const filtered = getFilteredResults();
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -607,13 +717,16 @@ function renderResults() {
     const end = Math.min(start + PAGE_SIZE, filtered.length);
 
     const fragment = document.createDocumentFragment();
+    const mobileFragment = document.createDocumentFragment();
     filtered.slice(start, end).forEach(result => {
         const { row, breakdown } = createResultRow(result);
         fragment.appendChild(row);
         if (breakdown) fragment.appendChild(breakdown);
+        mobileFragment.appendChild(createMobileCard(result));
     });
 
     resultsBody.replaceChildren(fragment);
+    mobileResults.replaceChildren(mobileFragment);
     $("noResults").hidden = filtered.length !== 0;
 
     $("resultCount").textContent = filtered.length === 0
@@ -659,6 +772,7 @@ function checkIdentifiers() {
     resultsSection.hidden = true;
     allResults = [];
     resultsBody.replaceChildren();
+    mobileResults.replaceChildren();
 
     if (text.length > MAX_INPUT_LENGTH) {
         showInputMessage("Input is too large. Please divide it into smaller batches.", "error");
@@ -932,6 +1046,7 @@ async function uploadFile(file) {
         allResults = [];
         resultsSection.hidden = true;
         resultsBody.replaceChildren();
+        mobileResults.replaceChildren();
         resetSearch();
         updateInputCount();
         showInputMessage("Loaded " + count.toLocaleString() +
@@ -1035,6 +1150,7 @@ function loadExamples(focusInput = true) {
     allResults = [];
     resultsSection.hidden = true;
     resultsBody.replaceChildren();
+    mobileResults.replaceChildren();
 
     showInputMessage("Examples loaded. Click Check identifiers to validate them.", "success");
     if (focusInput) identifierInput.focus();
@@ -1049,6 +1165,7 @@ function clearAll() {
     activeFilter = "All";
     currentPage = 1;
     resultsBody.replaceChildren();
+    mobileResults.replaceChildren();
     resultsSection.hidden = true;
     $("actionMessage").textContent = "";
     showInputMessage("");
@@ -1073,6 +1190,7 @@ if (identifierInput) {
         resultsSection.hidden = true;
         allResults = [];
         resultsBody.replaceChildren();
+        mobileResults.replaceChildren();
         showInputMessage("");
     });
 
