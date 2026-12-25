@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bulk CIN and LLPIN format validation with detailed error reporting.">
+    <title>CIN &amp; LLPIN Checker</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEVUlEQVR4nLWXT2xUVRTGf+e892Y6LcUmpgT/UCjUJrohoNSqVBIMLjWENLBxYWJi3Ls0Icbowi0xMcaFbNh0oyuVf6YIlKARCamEVDGtgaCoTaBMZ+bNO8fFnWcKzDRDmZ7kTWZu7tzvO98759xzhP/toML7BrBmYOczqI85sgkzEIQVm+LCvLmdqsyenQpr4xFMZEB+cADvHhh7TCT7AJEDgvY8DOy95maO8K1JdnDx93PncxKSg5cGR0fUo69Eo/We1QE3wDtHQSLRCHc3t+yd8tzUZzAeCaA9g7v73SqXVKN+z7IUIYZO+p+bZyAqGoln9VfuzE2dVMCwyoeqSb9n9RQhWR1wAInADXd34RAbd3VJ7+M7h61gF3GK+a7VAV9qbqKxmmVvqsXZHpGoC9w7Ci6ASnjkvmMddxfh9dhVBiUEW+cCToDMoZYG8EggiRs+Aog4COabYoGUTnueOXQl6L5nobeEfXMJrs1DYSkJQCSN8YcrM/cTEKjU0P0jyAtDkBlRX4ns0IkALizR2kU7CB2kXqgiLw8j2zfCv3dgsQbdRYj1bu8b1jkCkcLtKjK6Bd33HFTqIQBjxb6+BAvVsOceDssTkKYR3ARcoFxDNveje7dDmoEZPFLCj07jZ2aglIA9iAIikNahmi4foipQTpEn+tC3dkEcQS2DniI+eQU7Ng29XU3BWxMQoFpH1vchW9ZBas1JqARvewrogVHoKUAlhbVd+OXr2MR5SCKWy/C46aGLKbJtAD3wPBQT/Pg09uVP0FsK0uYK1Q3iKHj+ZF94zz1F/OpN7Mi5kPsiTYOvtQIePuSlocB+oYLsfhoZG4bblUZla+xN6+je7cjm/gBeKsCtReyL01CutYz85QnkeXrlz1A4RKCSouM7kLGnApAqlGvovh3I6Ba4VQl7y7UAfqsCxbjle1+egIUqZicv4xM/QFcS1ispOj4SlPj7dsj1seFAKFZIYuzIOfzqzZYR38zuj4HcEsWO/4LU6uj4jhBc1RR9bRu+8VFk64ZQZACSCJs4j1++Dr1FyKwt8OYK5OaEPP5+BsuVcMAMGdkcvmeNXD82jU9ege5CuAcewForQAOgt4ifnsGgoUQ9yC7cnetrS23L3j4BCIeuaZBw0P0jYa0Y4xf/CLleTFjpbR4jbfwzJ3F2Bqum4Zb77S9s6te2cr21icc4cVvXsTl0F/ELc/jPc+F3IW5cMCvsZZw4dphvux1wDymWN2/uKwcHd2FevZ6dcDeHNnsDa4CaP0QT5y4igvhRXbw28KO7fycaSejbV90MUTHL/sELhzXMaPG7Hpri1Sbh4JloogrvlWcnbyiMR+XZUxfcsrdFIxWJwvAQRrMOPp4hIhIVEs+qny/Mnv00H83IB8XuDS++Kqofi8pWHLyTnboI7n4d84/uzJ35hFCFfUkCNEbmoaFid7buDTXd4/hg6GR9hX2zNNpg5l3kJB4dLs9O3mBJb/wfEFQRdAHzgBUAAAAASUVORK5CYII=">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">✓</span> CORPORATE IDENTITY TOOLS</div>
+            <h1>CIN &amp; LLPIN Checker</h1>
+            <p class="header-description">Paste a list of identifiers to check their format, get exact validation reasons and decode the company or LLP, listing status, state, incorporation year and type.</p>
+            <p class="disclaimer">Format and logical checks only. Not verified against MCA records.</p>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="panel input-panel" aria-labelledby="inputTitle">
+            <div class="section-heading">
+                <div>
+                    <h2 id="inputTitle">Enter your identifiers</h2>
+                    <p>Check a single identifier or an entire list.</p>
+                </div>
+                <span class="limit-label">Up to 10,000 entries</span>
+            </div>
+            <form id="validationForm">
+                <label for="identifierInput">CIN / LLPIN list</label>
+                <textarea id="identifierInput" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="inputHint" placeholder="U72900KA2020PTC123456&#10;L99999MH1863PLC000002&#10;AAB-1234"></textarea>
+                <div class="input-meta">
+                    <p id="inputHint">One per line or comma separated. Lowercase accepted. You can also upload a CSV or TXT list.</p>
+                    <span id="inputCount">0 entries</span>
+                </div>
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary" id="checkButton">Check identifiers</button>
+                    <button type="button" class="btn btn-secondary" id="uploadButton">Upload CSV / TXT</button>
+                    <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" aria-label="Upload a CSV or TXT file" hidden>
+                    <button type="button" class="btn btn-secondary" id="exampleButton">Load Examples</button>
+                    <button type="button" class="btn btn-ghost" id="clearButton">Clear</button>
+                </div>
+                <p id="inputMessage" class="message" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="resultsSection" aria-labelledby="resultsTitle" hidden>
+            <div class="section-heading results-heading">
+                <div>
+                    <h2 id="resultsTitle">Your results</h2>
+                    <p>Review identifiers and their decoded information.</p>
+                </div>
+            </div>
+            <div class="summary-grid" aria-label="Validation summary">
+                <article class="summary-card total-card">
+                    <span>Total</span><strong id="totalCount">0</strong><small>Identifiers checked</small>
+                </article>
+                <article class="summary-card valid-card">
+                    <span>Valid</span><strong id="validCount">0</strong><small>Checks passed</small>
+                </article>
+                <article class="summary-card invalid-card">
+                    <span>Invalid</span><strong id="invalidCount">0</strong><small>Errors detected</small>
+                </article>
+                <article class="summary-card review-card">
+                    <span>Needs Review</span><strong id="reviewCount">0</strong><small>Unknown reference codes</small>
+                </article>
+                <article class="summary-card llp-card">
+                    <span>LLP</span><strong id="llpCount">0</strong><small>LLPIN entries</small>
+                </article>
+            </div>
+            <section class="panel results-panel" aria-label="Validation results">
+                <div class="results-toolbar">
+                    <div class="filters" id="filterGroup" role="group" aria-label="Filter validation results">
+                        <button type="button" class="filter active" data-filter="All" aria-pressed="true">All</button>
+                        <button type="button" class="filter" data-filter="Valid" aria-pressed="false">Valid</button>
+                        <button type="button" class="filter" data-filter="Invalid" aria-pressed="false">Invalid</button>
+                        <button type="button" class="filter" data-filter="Needs Review" aria-pressed="false">Needs Review</button>
+                        <button type="button" class="filter" data-filter="LLP" aria-pressed="false">LLP</button>
+                    </div>
+                    <div class="export-actions">
+                        <button type="button" class="btn btn-secondary btn-small" id="copyButton">Copy Valid</button>
+                        <button type="button" class="btn btn-primary btn-small" id="downloadButton">Download CSV</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="printButton">Print / Save report</button>
+                    </div>
+                </div>
+                <div class="search-area">
+                    <label for="resultSearch">Search results</label>
+                    <input type="search" id="resultSearch" placeholder="CIN, LLPIN, company type or state" autocomplete="off" aria-controls="resultsBody">
+                </div>
+                <div class="result-information">
+                    <p id="resultCount" aria-live="polite"></p>
+                    <p id="actionMessage" role="status"></p>
+                </div>
+                <div class="table-wrapper">
+                    <table class="results-table" role="table">
+                        <caption class="sr-only">CIN and LLPIN validation results</caption>
+                        <thead role="rowgroup">
+                            <tr role="row">
+                                <th scope="col">Input</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Company / LLP</th>
+                                <th scope="col">Listed</th>
+                                <th scope="col">State</th>
+                                <th scope="col">Year</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Reason / Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody" role="rowgroup"></tbody>
+                    </table>
+                    <div id="noResults" class="empty-state" hidden>No identifiers match your search or filter.</div>
+                </div>
+                <nav class="pagination" id="pagination" aria-label="Results pagination" hidden>
+                    <button type="button" id="previousButton" class="btn btn-secondary btn-small">Previous</button>
+                    <span id="pageInfo"></span>
+                    <button type="button" id="nextButton" class="btn btn-secondary btn-small">Next</button>
+                </nav>
+            </section>
+        </section>
+        <section class="panel help-panel" aria-labelledby="helpTitle">
+            <div class="section-heading help-heading">
+                <div>
+                    <h2 id="helpTitle">How to read a CIN</h2>
+                    <p>A CIN has 21 characters in six parts. Here is an example.</p>
+                </div>
+            </div>
+            <div class="breakdown-grid">
+                <div class="breakdown-part part-0"><span class="part-value">U</span><span class="part-label">Listing status</span><span class="part-description">Unlisted company (L means listed)</span></div>
+                <div class="breakdown-part part-1"><span class="part-value">72900</span><span class="part-label">Industry code</span><span class="part-description">Business activity code</span></div>
+                <div class="breakdown-part part-2"><span class="part-value">KA</span><span class="part-label">State</span><span class="part-description">Karnataka</span></div>
+                <div class="breakdown-part part-3"><span class="part-value">2020</span><span class="part-label">Year</span><span class="part-description">Year of incorporation</span></div>
+                <div class="breakdown-part part-4"><span class="part-value">PTC</span><span class="part-label">Company type</span><span class="part-description">Private Limited Company</span></div>
+                <div class="breakdown-part part-5"><span class="part-value">123456</span><span class="part-label">Registration</span><span class="part-description">Six-digit ROC registration number</span></div>
+            </div>
+            <p class="breakdown-note"><strong>Example:</strong> <code>U72900KA2020PTC123456</code>. An LLPIN, such as <code>AAB-1234</code>, contains only a letter series, a hyphen and a serial number; not a state, year or listing status.</p>
+        </section>
+    </main>
+    <!-- Filled only when the user prints or saves the report as a PDF. -->
+    <section class="print-report" id="printReport" aria-label="Printable validation report"></section>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Validation runs locally in your browser. Your identifiers are not uploaded to a server.</p>
+            <p>For official registration verification, visit <a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Ministry of Corporate Affairs</a>.</p>
+        </div>
+    </footer>
+</body>
+</html>
