@@ -9,25 +9,25 @@
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
-<body>
+<body class="app-page">
     <header class="site-header landing-hero" id="home">
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="container landing-container">
             <div class="landing-nav">
                 <div class="brand">
                     <span class="brand-icon" aria-hidden="true">✓</span>
-                    CORPORATE IDENTITY TOOLS
+                    CIN &amp; LLPIN Checker
                 </div>
                 <nav aria-label="Main navigation">
                     <a href="#how-it-works">How it works</a>
-                    <a href="#checker">Checker</a>
+                    <a class="nav-checker" href="#checker">Open checker <span aria-hidden="true">↗</span></a>
                 </nav>
             </div>
 
             <div class="hero-grid">
                 <div class="hero-copy">
-                    <h1>CIN &amp; LLPIN<br><span>Checker</span></h1>
-                    <p class="header-description">Validate corporate identifiers in seconds, with clear error reasons and a detailed breakdown.</p>
+                    <h1>Check every CIN.<br><span>Understand every part.</span></h1>
+                    <p class="header-description">Bulk-check CINs and LLPINs, understand their structure and export a clear report. Up to 10,000 identifiers, entirely in your browser.</p>
                     <div class="hero-actions">
                         <a class="hero-button hero-primary" href="#checker">Start Checking <span aria-hidden="true">↓</span></a>
                         <button class="hero-button hero-secondary" type="button" id="heroExamples">Try Examples</button>
@@ -36,9 +36,10 @@
                 </div>
 
                 <!-- The visual uses CSS glass cards only, with no image assets. -->
+                <div class="hero-stage">
                 <figure class="hero-visual" aria-labelledby="heroVisualLabel">
                     <figcaption id="heroVisualLabel">
-                        <span class="visual-heading">Explore a CIN</span>
+                        <span class="visual-heading"><span class="visual-title"><span class="visual-dot" aria-hidden="true"></span> CIN breakdown</span> <span class="visual-count">21 characters</span></span>
                         <span class="visual-code">L17110MH1973PLC019786</span>
                     </figcaption>
 
@@ -68,80 +69,46 @@
                             <span class="hero-part-label">Reg No</span>
                         </div>
                     </div>
-                    <p class="visual-note">21 characters · 6 parts · Example format</p>
+                    <p class="visual-note"><span class="visual-note-line" aria-hidden="true"></span> Six components · Example format only</p>
                 </figure>
+                </div>
             </div>
         </div>
     </header>
-
-    <div class="landing-intro">
-        <section class="container landing-container landing-features" aria-label="Checker features">
-            <article class="landing-feature" data-reveal>
-                <h2>Bulk checking</h2>
-                <p>Up to 10,000 identifiers in one batch.</p>
-            </article>
-            <article class="landing-feature" data-reveal>
-                <h2>Exact error reasons</h2>
-                <p>Know which parts are incorrect.</p>
-            </article>
-            <article class="landing-feature" data-reveal>
-                <h2>CSV upload &amp; download</h2>
-                <p>Import lists and export results.</p>
-            </article>
-            <article class="landing-feature" data-reveal>
-                <h2>Private by design</h2>
-                <p>Your data stays in your browser.</p>
-            </article>
-        </section>
-
-        <section class="container landing-container how-section" id="how-it-works" aria-labelledby="howTitle">
-            <h2 id="howTitle">How it works</h2>
-            <ol class="how-steps">
-                <li data-reveal>
-                    <span class="step-number" aria-hidden="true">1</span>
-                    <div>
-                        <h3>Paste your list</h3>
-                        <p>Enter CINs or LLPINs, or upload a file.</p>
-                    </div>
-                </li>
-                <li data-reveal>
-                    <span class="step-number" aria-hidden="true">2</span>
-                    <div>
-                        <h3>Click Check</h3>
-                        <p>See the status and exact reasons.</p>
-                    </div>
-                </li>
-                <li data-reveal>
-                    <span class="step-number" aria-hidden="true">3</span>
-                    <div>
-                        <h3>Download report</h3>
-                        <p>Export a CSV or save a PDF.</p>
-                    </div>
-                </li>
-            </ol>
-        </section>
-    </div>
 
     <main class="container main-content">
         <section class="panel input-panel" id="checker" tabindex="-1" aria-labelledby="inputTitle">
             <div class="section-heading">
                 <div>
-                    <h2 id="inputTitle">Enter your identifiers</h2>
-                    <p>Check a single identifier or an entire list.</p>
+                    <h2 id="inputTitle">Bulk validation workspace</h2>
+                    <p>Paste identifiers or import a list to begin.</p>
                 </div>
-                <span class="limit-label">Up to 10,000 entries</span>
+                <span class="limit-label"><span aria-hidden="true" class="limit-dot"></span> Up to 10,000 entries</span>
             </div>
             <form id="validationForm">
-                <label for="identifierInput">CIN / LLPIN list</label>
-                <textarea id="identifierInput" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="inputHint" placeholder="U72900KA2020PTC123456&#10;L99999MH1863PLC000002&#10;AAB-1234"></textarea>
-                <div class="input-meta">
-                    <p id="inputHint">One per line or comma separated. Lowercase accepted. You can also upload a CSV or TXT list.</p>
-                    <span id="inputCount">0 entries</span>
+                <div class="workspace-grid">
+                    <div class="workspace-input">
+                        <label for="identifierInput">CIN / LLPIN list</label>
+                        <textarea id="identifierInput" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="inputHint" placeholder="U72900KA2020PTC123456&#10;L99999MH1863PLC000002&#10;AAB-1234"></textarea>
+                        <div class="input-meta">
+                            <p id="inputHint">One per line or comma separated. Lowercase accepted.</p>
+                            <span id="inputCount">0 entries</span>
+                        </div>
+                    </div>
+                    <div class="workspace-import">
+                        <span class="workspace-label">Import from a file</span>
+                        <button type="button" class="upload-zone" id="uploadButton">
+                            <span class="upload-icon" aria-hidden="true"><span class="upload-glyph"></span></span>
+                            <span class="upload-title">Upload CSV / TXT</span>
+                            <span class="upload-subtitle">Choose a list from your device</span>
+                            <span class="upload-action">Choose file <span aria-hidden="true">↗</span></span>
+                        </button>
+                        <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" aria-label="Upload a CSV or TXT file" hidden>
+                        <p class="workspace-privacy"><span class="privacy-icon" aria-hidden="true">✓</span> Processed locally. Your data stays in your browser.</p>
+                    </div>
                 </div>
-                <div class="button-group">
-                    <button type="submit" class="btn btn-primary" id="checkButton">Check identifiers</button>
-                    <button type="button" class="btn btn-secondary" id="uploadButton">Upload CSV / TXT</button>
-                    <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" aria-label="Upload a CSV or TXT file" hidden>
+                <div class="button-group workspace-actions">
+                    <button type="submit" class="btn btn-primary check-cta" id="checkButton"><span aria-hidden="true">✓</span> Check identifiers <span class="cta-arrow" aria-hidden="true">→</span></button>
                     <button type="button" class="btn btn-secondary" id="exampleButton">Load Examples</button>
                     <button type="button" class="btn btn-ghost" id="clearButton">Clear</button>
                 </div>
@@ -152,28 +119,43 @@
         <section id="resultsSection" aria-labelledby="resultsTitle" hidden>
             <div class="section-heading results-heading">
                 <div>
-                    <h2 id="resultsTitle">Your results</h2>
-                    <p>Review identifiers and their decoded information.</p>
+                    <h2 id="resultsTitle">Validation report</h2>
                     <p class="verification-note"><strong>Valid</strong> means format-correct under supported checks, not MCA verified.</p>
                 </div>
             </div>
             <div class="summary-grid" aria-label="Validation summary">
                 <article class="summary-card total-card">
-                    <span>Total</span><strong id="totalCount">0</strong><small>Identifiers checked</small>
+                    <div class="metric-heading"><span>Total</span><span class="metric-icon" aria-hidden="true">≡</span></div>
+                    <div class="metric-number"><strong id="totalCount">0</strong><span id="totalCountAnimated" class="metric-animated" aria-hidden="true" hidden>0</span></div>
+                    <div class="metric-meter" aria-hidden="true"><span id="totalBar" class="metric-fill"></span></div>
+                    <div class="metric-footer"><small>Identifiers checked</small><span class="metric-share" id="totalShare">0%</span></div>
                 </article>
                 <article class="summary-card valid-card">
-                    <span>Valid</span><strong id="validCount">0</strong><small>Checks passed</small>
+                    <div class="metric-heading"><span>Valid</span><span class="metric-icon" aria-hidden="true">✓</span></div>
+                    <div class="metric-number"><strong id="validCount">0</strong><span id="validCountAnimated" class="metric-animated" aria-hidden="true" hidden>0</span></div>
+                    <div class="metric-meter" aria-hidden="true"><span id="validBar" class="metric-fill"></span></div>
+                    <div class="metric-footer"><small>Checks passed</small><span class="metric-share" id="validShare">0%</span></div>
                 </article>
                 <article class="summary-card invalid-card">
-                    <span>Invalid</span><strong id="invalidCount">0</strong><small>Errors detected</small>
+                    <div class="metric-heading"><span>Invalid</span><span class="metric-icon" aria-hidden="true">×</span></div>
+                    <div class="metric-number"><strong id="invalidCount">0</strong><span id="invalidCountAnimated" class="metric-animated" aria-hidden="true" hidden>0</span></div>
+                    <div class="metric-meter" aria-hidden="true"><span id="invalidBar" class="metric-fill"></span></div>
+                    <div class="metric-footer"><small>Errors detected</small><span class="metric-share" id="invalidShare">0%</span></div>
                 </article>
                 <article class="summary-card review-card">
-                    <span>Needs Review</span><strong id="reviewCount">0</strong><small>Unknown reference codes</small>
+                    <div class="metric-heading"><span>Needs Review</span><span class="metric-icon" aria-hidden="true">!</span></div>
+                    <div class="metric-number"><strong id="reviewCount">0</strong><span id="reviewCountAnimated" class="metric-animated" aria-hidden="true" hidden>0</span></div>
+                    <div class="metric-meter" aria-hidden="true"><span id="reviewBar" class="metric-fill"></span></div>
+                    <div class="metric-footer"><small>Unknown reference codes</small><span class="metric-share" id="reviewShare">0%</span></div>
                 </article>
                 <article class="summary-card llp-card">
-                    <span>LLP</span><strong id="llpCount">0</strong><small>LLPIN entries</small>
+                    <div class="metric-heading"><span>LLP</span><span class="metric-icon" aria-hidden="true">↔</span></div>
+                    <div class="metric-number"><strong id="llpCount">0</strong><span id="llpCountAnimated" class="metric-animated" aria-hidden="true" hidden>0</span></div>
+                    <div class="metric-meter" aria-hidden="true"><span id="llpBar" class="metric-fill"></span></div>
+                    <div class="metric-footer"><small>LLPIN entries</small><span class="metric-share" id="llpShare">0%</span></div>
                 </article>
             </div>
+            <p class="summary-note">Bars show the share of all checked identifiers. LLP is included in the total.</p>
             <section class="panel results-panel" aria-label="Validation results">
                 <div class="results-toolbar">
                     <div class="filters" id="filterGroup" role="group" aria-label="Filter validation results">
@@ -184,10 +166,14 @@
                         <button type="button" class="filter" data-filter="LLP" aria-pressed="false">LLP</button>
                     </div>
                     <div class="export-actions">
-                        <button type="button" class="btn btn-secondary btn-small" id="copyButton" title="Copy unique valid identifiers from the full checked batch">Copy Valid</button>
-                        <button type="button" class="btn btn-secondary btn-small" id="copyInvalidButton" title="Copy unique invalid identifiers from the full checked batch">Copy Invalid</button>
-                        <button type="button" class="btn btn-primary btn-small" id="downloadButton">Download CSV</button>
-                        <button type="button" class="btn btn-secondary btn-small" id="printButton">Print / Save report</button>
+                        <div class="action-group copy-actions" role="group" aria-label="Copy identifiers">
+                            <button type="button" class="btn btn-secondary btn-small" id="copyButton" title="Copy unique valid identifiers from the full checked batch"><span class="action-icon" aria-hidden="true">⧉</span> Copy Valid</button>
+                            <button type="button" class="btn btn-secondary btn-small" id="copyInvalidButton" title="Copy unique invalid identifiers from the full checked batch"><span class="action-icon" aria-hidden="true">⧉</span> Copy Invalid</button>
+                        </div>
+                        <div class="action-group report-actions" role="group" aria-label="Export reports">
+                            <button type="button" class="btn btn-primary btn-small" id="downloadButton"><span class="action-icon" aria-hidden="true">↓</span> Download CSV</button>
+                            <button type="button" class="btn btn-secondary btn-small" id="printButton">Print / Save report</button>
+                        </div>
                     </div>
                 </div>
                 <div class="search-area">
@@ -231,7 +217,55 @@
                 </nav>
             </section>
         </section>
-        <section class="panel help-panel" aria-labelledby="helpTitle">
+        <div class="landing-intro">
+            <h2 class="section-title" data-reveal>Checker features</h2>
+            <section class="landing-features" aria-label="Checker features">
+                <article class="landing-feature" data-reveal>
+                    <span class="feature-icon" aria-hidden="true">≡</span><h2>Bulk checking</h2>
+                    <p>Up to 10,000 identifiers in one batch.</p>
+                </article>
+                <article class="landing-feature" data-reveal>
+                    <span class="feature-icon" aria-hidden="true">!</span><h2>Exact error reasons</h2>
+                    <p>Know which parts are incorrect.</p>
+                </article>
+                <article class="landing-feature" data-reveal>
+                    <span class="feature-icon" aria-hidden="true">↕</span><h2>CSV upload &amp; download</h2>
+                    <p>Import lists and export results.</p>
+                </article>
+                <article class="landing-feature" data-reveal>
+                    <span class="feature-icon" aria-hidden="true">✓</span><h2>Private by design</h2>
+                    <p>Your data stays in your browser.</p>
+                </article>
+            </section>
+    
+            <section class="how-section" id="how-it-works" aria-labelledby="howTitle">
+                <h2 id="howTitle">How it works</h2>
+                <ol class="how-steps">
+                    <li data-reveal>
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <div>
+                            <h3>Paste your list</h3>
+                            <p>Enter CINs or LLPINs, or upload a file.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <div>
+                            <h3>Click Check</h3>
+                            <p>See the status and exact reasons.</p>
+                        </div>
+                    </li>
+                    <li data-reveal>
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <div>
+                            <h3>Download report</h3>
+                            <p>Export a CSV or save a PDF.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+        </div>
+        <section class="panel help-panel" aria-labelledby="helpTitle" data-reveal>
             <div class="section-heading help-heading">
                 <div>
                     <h2 id="helpTitle">How to read a CIN</h2>

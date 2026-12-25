@@ -8,10 +8,11 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 
 ## Features
 
-- Responsive landing page with a gradient hero and animated six-part CIN visual.
+- Full-page dark navy dashboard with subtle teal glow, dotted grid, bold headline and a floating, tilted six-part CIN glass visual.
+- Floating glass validation workspace with a dark textarea, dedicated CSV/TXT file area, gradient teal Check button and shine-on-hover effect.
 - Start Checking scrolls to the tool; Try Examples loads and validates the original sample batch.
 - Four feature cards and a three-step guide explain the workflow.
-- CSS-only visual effects and scroll reveals respect the device’s reduced-motion preference.
+- CSS animations and scroll reveals respect the device’s reduced-motion preference. The optional JavaScript counter animation is decorative; exact totals are updated immediately.
 
 - Validate CINs and LLPINs from the same input box.
 - Paste a single identifier or a list of up to 10,000 entries.
@@ -21,14 +22,14 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 - Display Valid, Invalid or Needs Review with specific reasons, including multiple errors.
 - Decode CIN listing status, industry code, state, incorporation year, company type and registration number.
 - Expand CIN and LLPIN results to see their individual parts.
-- Display summary counts and filter by status or LLP.
+- Display glow-accented summary cards with animated counters and proportional bars, dark status pills, sticky desktop table headers and grouped copy/report controls. Each bar uses that metric’s share of the total; LLP is also included in the total. Filter by status or LLP.
 - Search results by CIN, LLPIN, company type, state and other decoded fields.
 - Upload a CSV or TXT list directly into the input area.
 - Copy unique, normalised Valid or Invalid identifiers from the full checked batch.
 - Search validation error reasons as well as identifiers, states and company types; reset filters with one click.
 - Show a clear format-only disclaimer beside results.
 - Download a CSV report containing every result that matches the current filter and search, with a filter-specific filename and detailed reasons.
-- Print or save a clean report as PDF, including every result matching the active filter and search.
+- Print or save a clean light-background report as PDF, including every result matching the active filter and search.
 - Use the built-in CIN example to understand each part of the number.
 - Includes a small embedded favicon (no extra file or external asset).
 - Load sample data and clear the workspace.

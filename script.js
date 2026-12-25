@@ -392,13 +392,73 @@ function getSummaryCounts() {
     return counts;
 }
 
+// Visual counters are decorative only. The actual metric is updated immediately
+// for assistive technology, tests, and every workflow that reads the count.
+const counterFrames = new Map();
+
+function setMetricCount(id, value) {
+    const metric = $(id);
+    const previous = Number(metric.textContent) || 0;
+    metric.textContent = value;
+
+    if (typeof window.requestAnimationFrame !== "function") return;
+    const visual = $(id + "Animated");
+    if (!visual) return;
+
+    const running = counterFrames.get(id);
+    const startValue = !visual.hidden ? Number(visual.textContent) || 0 : previous;
+    if (running !== undefined) window.cancelAnimationFrame(running);
+    counterFrames.delete(id);
+    visual.hidden = true;
+    metric.classList.remove("is-counting");
+
+    // Respect a reduced-motion preference and avoid animation when clearing.
+    if (startValue === value || value === 0 ||
+        (typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+
+    visual.textContent = String(startValue);
+    visual.hidden = false;
+    metric.classList.add("is-counting");
+    let startTime;
+
+    function step(time) {
+        if (startTime === undefined) startTime = time;
+        const progress = Math.min(1, (time - startTime) / 520);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        visual.textContent = String(Math.round(startValue + (value - startValue) * eased));
+
+        if (progress < 1) {
+            counterFrames.set(id, window.requestAnimationFrame(step));
+        } else {
+            visual.hidden = true;
+            metric.classList.remove("is-counting");
+            counterFrames.delete(id);
+        }
+    }
+
+    counterFrames.set(id, window.requestAnimationFrame(step));
+}
+
+// The bars are a visual summary only; the original result counts remain unchanged.
+function updateMetricBars(counts) {
+    for (const key of ["total", "valid", "invalid", "review", "llp"]) {
+        const percent = counts.total ? 100 * counts[key] / counts.total : 0;
+        const bar = $(key + "Bar");
+        const share = $(key + "Share");
+        if (bar) bar.setAttribute("style", "--share: " + percent + "%");
+        if (share) share.textContent = Math.round(percent) + "%";
+    }
+}
+
 function updateSummary() {
     const counts = getSummaryCounts();
-    $("totalCount").textContent = counts.total;
-    $("validCount").textContent = counts.valid;
-    $("invalidCount").textContent = counts.invalid;
-    $("reviewCount").textContent = counts.review;
-    $("llpCount").textContent = counts.llp;
+    setMetricCount("totalCount", counts.total);
+    setMetricCount("validCount", counts.valid);
+    setMetricCount("invalidCount", counts.invalid);
+    setMetricCount("reviewCount", counts.review);
+    setMetricCount("llpCount", counts.llp);
+    updateMetricBars(counts);
     $("copyButton").disabled = counts.valid === 0;
     $("copyInvalidButton").disabled = counts.invalid === 0;
     $("downloadButton").disabled = counts.total === 0;
