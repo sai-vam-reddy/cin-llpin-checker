@@ -8,11 +8,11 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 
 ## Features
 
-- Full-page dark navy dashboard with subtle teal glow, dotted grid, bold headline and a floating, tilted six-part CIN glass visual.
+- Full-page dark navy dashboard with subtle teal glow, dotted grid, bold headline and a floating, tilted CIN glass visual containing a sample document and a CSS/SVG animated rubber stamp. The ink imprint reads “FORMAT CHECKED”; it is an illustrative sample format check, not official verification.
 - Floating glass validation workspace with a dark textarea, dedicated CSV/TXT file area, gradient teal Check button and shine-on-hover effect.
 - Start Checking scrolls to the tool; Try Examples loads and validates the original sample batch.
 - Four feature cards and a three-step guide explain the workflow.
-- CSS animations and scroll reveals respect the device’s reduced-motion preference. The optional JavaScript counter animation is decorative; exact totals are updated immediately.
+- CSS animations and scroll reveals respect the device’s reduced-motion preference. The stamp repeats slowly and shows a static format-only imprint if reduced motion is enabled. The optional JavaScript counter animation is decorative; exact totals are updated immediately.
 
 - Validate CINs and LLPINs from the same input box.
 - Paste a single identifier or a list of up to 10,000 entries.

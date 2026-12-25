@@ -1332,3 +1332,167 @@ textarea:focus {
     .app-page .metric-number strong.is-counting { opacity: 1; }
     .app-page .metric-number .metric-animated { display: none !important; }
 }
+
+/* 17. Hero stamp demonstration: a real paper surface, an original vector
+   rubber stamp and a restrained eight-second contact-and-lift cycle.
+   No JavaScript, assets, or validation changes are needed. */
+@media screen {
+    .app-page .stamp-visual { padding: clamp(15px, 1.8vw, 23px); }
+    .app-page .stamp-visual figcaption { padding-bottom: 13px; }
+    .app-page .stamp-visual .visual-heading { font-size: 12px; }
+    .app-page .stamp-scene {
+        --stamp-cycle: 8s;
+        --stamp-width: clamp(144px, 48%, 190px);
+        --stamp-inset: 17px;
+        --stamp-bottom: 17px;
+        --stamp-rise: -71px;
+        position: relative; isolation: isolate; min-width: 0;
+    }
+    .app-page .stamp-paper {
+        position: relative; min-width: 0; padding: 16px 15px 13px;
+        color: #183d42; background:
+            radial-gradient(circle at 30% 25%, #FFFFFF65 0, transparent 44%),
+            repeating-linear-gradient(0deg, #677d6810 0, transparent 1px, transparent 4px),
+            linear-gradient(140deg, #F2F3EC, #E3E7DE);
+        border: 1px solid #CED8CE; border-radius: 4px 11px 5px 4px;
+        box-shadow: 0 2px 3px #00121d45, 0 13px 24px #00182455;
+        transform-origin: center 65%;
+    }
+    .app-page .stamp-paper::before {
+        content: ""; position: absolute; top: 3px; right: 4px; bottom: 3px; left: 3px;
+        border: 1px solid #fff5; border-radius: 3px 9px 4px 3px; pointer-events: none;
+    }
+    .app-page .paper-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; }
+    .app-page .paper-title { color: #657E77; font-size: 10px; font-weight: 760; text-transform: uppercase; letter-spacing: 1.3px; }
+    .app-page .paper-fold {
+        position: absolute; top: -1px; right: -1px; width: 19px; height: 19px;
+        border-radius: 0 10px 0 3px;
+        background: linear-gradient(45deg, #D0DCD0 0 48%, #F5F7F0 51% 58%, #B4C6BB 61%);
+        clip-path: polygon(0 0,100% 0,100% 100%); box-shadow: -1px 1px #7E968833;
+    }
+    .app-page .stamp-visual .paper-code {
+        display: block; color: #173D40; font-size: clamp(16px,1.8vw,23px); font-weight: 780;
+        letter-spacing: -.035em; text-shadow: none; overflow-wrap: anywhere;
+        padding-bottom: 9px; margin-bottom: 10px; border-bottom: 1px solid #849F944A;
+    }
+    .app-page .stamp-visual .paper-parts { gap: 6px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .app-page .stamp-visual .paper-parts .hero-part {
+        border: 1px solid #A7BCB0; border-radius: 5px; background: #FFFFFF4D;
+        min-height: 51px; padding: 6px 7px; gap: 2px; box-shadow: none;
+        overflow: visible;
+    }
+    .app-page .stamp-visual .paper-parts .hero-part::after { content: none; animation: none; }
+    .app-page .stamp-visual .paper-parts .hero-part-code { font-size: clamp(15px,1.6vw,20px); color: #234E4A; line-height: 1.25; }
+    .app-page .stamp-visual .paper-parts .hero-part-label { color: #526E67; font-weight: 670; font-size: 10px; line-height: 1.3; }
+    /* A clear lower margin is reserved exclusively for the imprint and stamp. */
+    .app-page .paper-footer { position: relative; height: 63px; display: flex; align-items: flex-end; padding: 0 1px 7px; }
+    .app-page .paper-lines { display: grid; gap: 5px; width: 29%; }
+    .app-page .paper-lines i { display: block; height: 1px; width: 100%; background: #8EA49A71; }
+    .app-page .paper-lines i:nth-child(2) { width: 84%; }
+    .app-page .paper-lines i:nth-child(3) { width: 56%; }
+
+    /* The stamped text is real HTML, not a misleading official seal. A fine
+       paper-coloured stipple makes the ink look slightly uneven. */
+    .app-page .stamp-ink {
+        width: var(--stamp-width); min-height: 41px; position: absolute;
+        right: var(--stamp-inset); bottom: var(--stamp-bottom); z-index: 1;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 5px 6px; border: 2px solid #216C56;
+        outline: 1px solid #216C567A; outline-offset: -4px;
+        border-radius: 3px; color: #216C56; transform: rotate(-7deg);
+        font-weight: 850; line-height: 1.05; opacity: .96;
+        text-shadow: .3px .2px 0 #216C5650;
+    }
+    .app-page .stamp-ink::after {
+        content: ""; position: absolute; inset: -2px; pointer-events: none;
+        background-image: radial-gradient(circle, #ebeee5 0 .46px, transparent .8px),
+            radial-gradient(circle, #ebeee5 0 .36px, transparent .68px);
+        background-position: 2px 1px, 1px 3px; background-size: 7px 6px, 11px 9px;
+        opacity: .5;
+    }
+    .app-page .stamp-tick {
+        display: grid; place-items: center; flex-shrink: 0; width: 21px; height: 21px;
+        font-size: 16px; border: 1.5px solid currentColor; border-radius: 50%;
+    }
+    .app-page .stamp-ink-text { font-size: clamp(10px,1.04vw,13px); letter-spacing: .25px; text-align: center; white-space: nowrap; }
+    .app-page .stamp-contact-shadow {
+        position: absolute; z-index: 2; right: var(--stamp-inset); bottom: calc(var(--stamp-bottom) - 4px); 
+        width: var(--stamp-width); height: 31px; border-radius: 50%;
+        background: radial-gradient(ellipse, #061c1c90, transparent 72%);
+        opacity: 0; transform: rotate(-7deg); pointer-events: none; filter: blur(5px);
+    }
+    .app-page .stamp-tool {
+        position: absolute; right: var(--stamp-inset); bottom: calc(var(--stamp-bottom) + 1px);
+        width: var(--stamp-width); z-index: 3; opacity: 0; pointer-events: none;
+        transform-origin: center bottom; transform: translateY(var(--stamp-rise)) rotate(-7deg);
+        filter: drop-shadow(3px 8px 6px #0A252A60);
+    }
+    .app-page .stamp-tool svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .app-page .stamp-visual .visual-note { margin-top: 11px; font-size: 11px; }
+}
+
+/* 0–29%: descend. 30–34%: contact and a tiny mechanical rebound.
+   40–53%: lift away. The readable imprint remains for the rest of the cycle. */
+@keyframes stamp-press {
+    0%, 4% { opacity: 0; transform: translate(8px,var(--stamp-rise)) rotate(-5deg) scale(1.06); }
+    11% { opacity: 1; transform: translate(5px,var(--stamp-rise)) rotate(-6deg) scale(1.06); animation-timing-function: ease-in; }
+    29% { opacity: 1; transform: translate(0,-1px) rotate(-7deg) scale(1); }
+    30% { opacity: 1; transform: translate(0,2px) rotate(-7deg) scale(1.015,.98); }
+    32% { opacity: 1; transform: translate(0,-4px) rotate(-7deg) scale(1,1.015); }
+    34%, 39% { opacity: 1; transform: translate(0,0) rotate(-7deg) scale(1); animation-timing-function: ease-out; }
+    48% { opacity: 1; transform: translate(6px,var(--stamp-rise)) rotate(-5deg) scale(1.055); }
+    54%, 100% { opacity: 0; transform: translate(9px,var(--stamp-rise)) rotate(-5deg) scale(1.06); }
+}
+@keyframes stamp-paper-impact {
+    0%, 29% { transform: translate(0,0) rotate(0); }
+    30% { transform: translate(0,2px) rotate(.35deg); }
+    32% { transform: translate(-1px,-1px) rotate(-.25deg); }
+    34% { transform: translate(0,1px) rotate(.12deg); }
+    36%, 100% { transform: translate(0,0) rotate(0); }
+}
+@keyframes stamp-shadow {
+    0%, 4% { opacity: 0; transform: rotate(-7deg) scale(1.24); filter: blur(9px); }
+    11% { opacity: .24; transform: rotate(-7deg) scale(1.16); filter: blur(8px); }
+    30%, 39% { opacity: .7; transform: rotate(-7deg) scale(.94); filter: blur(3px); }
+    48% { opacity: .24; transform: rotate(-7deg) scale(1.16); filter: blur(8px); }
+    54%, 100% { opacity: 0; transform: rotate(-7deg) scale(1.24); filter: blur(9px); }
+}
+@keyframes stamp-imprint {
+    0%, 29% { opacity: 0; transform: rotate(-7deg) scale(.98); }
+    30% { opacity: .9; transform: rotate(-7deg) scale(1.012); }
+    34%, 91% { opacity: .96; transform: rotate(-7deg) scale(1); }
+    99%, 100% { opacity: 0; transform: rotate(-7deg) scale(1); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+    .app-page .stamp-tool { animation: stamp-press var(--stamp-cycle) linear infinite; }
+    .app-page .stamp-contact-shadow { animation: stamp-shadow var(--stamp-cycle) linear infinite; }
+    .app-page .stamp-paper { animation: stamp-paper-impact var(--stamp-cycle) linear infinite; }
+    .app-page .stamp-ink { animation: stamp-imprint var(--stamp-cycle) linear infinite; }
+}
+@media screen and (max-width: 720px) {
+    .app-page .stamp-visual { padding: 14px; }
+    .app-page .stamp-scene { --stamp-width: clamp(140px,46%,173px); --stamp-bottom: 14px; --stamp-inset: 13px; --stamp-rise: -56px; }
+    .app-page .stamp-paper { padding: 13px 12px 11px; }
+    .app-page .stamp-visual .paper-code { font-size: clamp(15px,4vw,21px); }
+    .app-page .stamp-visual .paper-parts .hero-part { min-height: 44px; padding: 5px 6px; }
+    .app-page .stamp-visual .paper-parts .hero-part-code { font-size: clamp(14px,3.7vw,18px); }
+    .app-page .stamp-visual .paper-parts .hero-part-label { font-size: 10px; }
+    .app-page .paper-footer { height: 58px; }
+    .app-page .stamp-ink { min-height: 37px; gap: 5px; padding: 5px; }
+    .app-page .stamp-ink-text { font-size: 10.5px; letter-spacing: .06px; }
+    .app-page .stamp-tick { width: 18px; height: 18px; font-size: 13px; }
+}
+@media screen and (max-width: 380px) {
+    .app-page .stamp-scene { --stamp-width: 139px; --stamp-inset: 11px; --stamp-bottom: 12px; --stamp-rise: -50px; }
+    .app-page .stamp-visual { padding: 11px; }
+    .app-page .stamp-paper { padding: 11px 10px 9px; }
+    .app-page .stamp-visual .paper-parts { gap: 5px; }
+    .app-page .stamp-visual .paper-parts .hero-part { padding: 5px; }
+    .app-page .paper-footer { height: 54px; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+    .app-page .stamp-paper, .app-page .stamp-ink, .app-page .stamp-tool, .app-page .stamp-contact-shadow { animation: none !important; }
+    .app-page .stamp-paper { transform: none !important; }
+    .app-page .stamp-tool, .app-page .stamp-contact-shadow { display: none !important; }
+    .app-page .stamp-ink { opacity: .96 !important; transform: rotate(-7deg) !important; }
+}
