@@ -1469,26 +1469,72 @@ textarea:focus {
     .app-page .stamp-paper { animation: stamp-paper-impact var(--stamp-cycle) linear infinite; }
     .app-page .stamp-ink { animation: stamp-imprint var(--stamp-cycle) linear infinite; }
 }
+/* Mobile only: return to a single dark CIN breakdown card. The stamp lands
+   over its top-right header, not a second paper panel or a tall footer. */
 @media screen and (max-width: 720px) {
-    .app-page .stamp-visual { padding: 14px; }
-    .app-page .stamp-scene { --stamp-width: clamp(140px,46%,173px); --stamp-bottom: 14px; --stamp-inset: 13px; --stamp-rise: -56px; }
-    .app-page .stamp-paper { padding: 13px 12px 11px; }
-    .app-page .stamp-visual .paper-code { font-size: clamp(15px,4vw,21px); }
-    .app-page .stamp-visual .paper-parts .hero-part { min-height: 44px; padding: 5px 6px; }
-    .app-page .stamp-visual .paper-parts .hero-part-code { font-size: clamp(14px,3.7vw,18px); }
-    .app-page .stamp-visual .paper-parts .hero-part-label { font-size: 10px; }
-    .app-page .paper-footer { height: 58px; }
-    .app-page .stamp-ink { min-height: 37px; gap: 5px; padding: 5px; }
-    .app-page .stamp-ink-text { font-size: 10.5px; letter-spacing: .06px; }
-    .app-page .stamp-tick { width: 18px; height: 18px; font-size: 13px; }
+    .app-page .stamp-visual { padding: 14px; overflow: hidden; }
+    .app-page .stamp-visual figcaption { padding-bottom: 8px; }
+    .app-page .stamp-scene {
+        --stamp-width: 132px;
+        --stamp-inset: 3px;
+        --stamp-rise: -33px;
+        --stamp-mark-height: 29px;
+        --stamp-tool-width: 87px;
+        --stamp-tool-height: 72px;
+    }
+    .app-page .stamp-paper {
+        padding: 0; background: transparent; border: 0; border-radius: 0;
+        box-shadow: none; color: #DCEFEF;
+    }
+    .app-page .stamp-paper::before, .app-page .paper-fold { display: none; }
+    .app-page .paper-header {
+        position: relative; min-height: 31px; margin-bottom: 4px;
+        padding-right: calc(var(--stamp-width) + 10px);
+    }
+    .app-page .paper-title { color: #A6C9CE; font-size: 10px; letter-spacing: .7px; white-space: nowrap; }
+    .app-page .stamp-visual .paper-code {
+        color: #B6FDE9; font-size: clamp(15px,4vw,21px);
+        padding-bottom: 8px; margin-bottom: 8px; border-color: #6FA8A94A;
+    }
+    .app-page .stamp-visual .paper-parts .hero-part {
+        min-height: 45px; padding: 5px 6px; background: #90D7D512;
+        border: 1px solid #8BDDD236; border-radius: 7px; box-shadow: inset 0 1px 0 #FFFFFF08;
+    }
+    .app-page .stamp-visual .paper-parts .hero-part-code { color: #E8FAFC; font-size: clamp(14px,3.7vw,18px); }
+    .app-page .stamp-visual .paper-parts .hero-part-label { color: #B2CDDA; font-size: 10px; }
+    /* Eliminate the old imprint-only lower margin. */
+    .app-page .paper-footer { display: none; }
+    .app-page .stamp-ink {
+        top: 2px; right: var(--stamp-inset); bottom: auto;
+        width: var(--stamp-width); min-height: var(--stamp-mark-height);
+        gap: 4px; padding: 4px; font-weight: 850;
+        color: #A1F4D9; border-color: #75DABD; outline-color: #76E4C36A;
+        background: #17473E80; text-shadow: none;
+    }
+    .app-page .stamp-ink::after {
+        background-image: radial-gradient(circle, #143D3A 0 .36px, transparent .65px),
+            radial-gradient(circle, #143D3A 0 .3px, transparent .55px);
+        opacity: .32;
+    }
+    .app-page .stamp-ink-text { font-size: 10px; letter-spacing: .05px; }
+    .app-page .stamp-tick { width: 16px; height: 16px; font-size: 12px; }
+    .app-page .stamp-tool {
+        top: calc(var(--stamp-mark-height) - var(--stamp-tool-height) + 4px);
+        right: calc(var(--stamp-inset) + 23px); bottom: auto;
+        width: var(--stamp-tool-width);
+        filter: drop-shadow(2px 4px 4px #07182185);
+    }
+    .app-page .stamp-contact-shadow {
+        top: 21px; right: var(--stamp-inset); bottom: auto; height: 13px;
+    }
+    .app-page .stamp-visual .visual-note { margin-top: 9px; }
 }
 @media screen and (max-width: 380px) {
-    .app-page .stamp-scene { --stamp-width: 139px; --stamp-inset: 11px; --stamp-bottom: 12px; --stamp-rise: -50px; }
+    .app-page .stamp-scene { --stamp-width: 126px; --stamp-inset: 3px; --stamp-rise: -29px; }
     .app-page .stamp-visual { padding: 11px; }
-    .app-page .stamp-paper { padding: 11px 10px 9px; }
     .app-page .stamp-visual .paper-parts { gap: 5px; }
     .app-page .stamp-visual .paper-parts .hero-part { padding: 5px; }
-    .app-page .paper-footer { height: 54px; }
+    .app-page .stamp-tool { right: calc(var(--stamp-inset) + 20px); }
 }
 @media screen and (prefers-reduced-motion: reduce) {
     .app-page .stamp-paper, .app-page .stamp-ink, .app-page .stamp-tool, .app-page .stamp-contact-shadow { animation: none !important; }
