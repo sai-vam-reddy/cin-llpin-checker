@@ -154,6 +154,7 @@
                 <div>
                     <h2 id="resultsTitle">Your results</h2>
                     <p>Review identifiers and their decoded information.</p>
+                    <p class="verification-note"><strong>Valid</strong> means format-correct under supported checks, not MCA verified.</p>
                 </div>
             </div>
             <div class="summary-grid" aria-label="Validation summary">
@@ -183,17 +184,22 @@
                         <button type="button" class="filter" data-filter="LLP" aria-pressed="false">LLP</button>
                     </div>
                     <div class="export-actions">
-                        <button type="button" class="btn btn-secondary btn-small" id="copyButton">Copy Valid</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="copyButton" title="Copy unique valid identifiers from the full checked batch">Copy Valid</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="copyInvalidButton" title="Copy unique invalid identifiers from the full checked batch">Copy Invalid</button>
                         <button type="button" class="btn btn-primary btn-small" id="downloadButton">Download CSV</button>
                         <button type="button" class="btn btn-secondary btn-small" id="printButton">Print / Save report</button>
                     </div>
                 </div>
                 <div class="search-area">
                     <label for="resultSearch">Search results</label>
-                    <input type="search" id="resultSearch" placeholder="CIN, LLPIN, company type or state" autocomplete="off" aria-controls="resultsBody">
+                    <input type="search" id="resultSearch" placeholder="Identifier, state, type or error reason" autocomplete="off" aria-controls="resultsBody">
+                    <button type="button" class="btn btn-ghost btn-small" id="resetFilterButton">Reset filters</button>
                 </div>
                 <div class="result-information">
-                    <p id="resultCount" aria-live="polite"></p>
+                    <div>
+                        <p id="resultCount" aria-live="polite"></p>
+                        <p class="export-scope">CSV exports all matching rows. Copy buttons use the full batch.</p>
+                    </div>
                     <p id="actionMessage" role="status"></p>
                 </div>
                 <div class="table-wrapper">
@@ -246,7 +252,7 @@
     <footer class="site-footer">
         <div class="container">
             <p>Validation runs locally in your browser. Your identifiers are not uploaded to a server.</p>
-            <p>For official registration verification, visit <a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Ministry of Corporate Affairs</a>.</p>
+            <p>For official registration verification, visit <a href="https://www.mca.gov.in/" target="_blank" rel="noopener noreferrer">Ministry of Corporate Affairs</a>. <a href="tests.html">Validation tests</a>.</p>
         </div>
     </footer>
 </body>

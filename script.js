@@ -399,6 +399,7 @@ function updateSummary() {
     $("reviewCount").textContent = counts.review;
     $("llpCount").textContent = counts.llp;
     $("copyButton").disabled = counts.valid === 0;
+    $("copyInvalidButton").disabled = counts.invalid === 0;
     $("downloadButton").disabled = counts.total === 0;
     $("printButton").disabled = counts.total === 0;
 }
@@ -416,7 +417,7 @@ function getFilteredResults() {
         const searchable = [
             result.original, result.normalised, result.entity, result.listed,
             result.state, result.year, result.companyType, result.identifierType,
-            result.status
+            result.status, ...result.errors, ...result.warnings
         ].join(" ").toLowerCase();
 
         return searchable.includes(searchTerm);
@@ -616,8 +617,13 @@ function renderResults() {
     $("noResults").hidden = filtered.length !== 0;
 
     $("resultCount").textContent = filtered.length === 0
-        ? "0 of " + allResults.length + " identifiers"
-        : "Showing " + (start + 1) + "-" + end + " of " + filtered.length + " results";
+        ? "0 matching rows of " + allResults.length + " checked"
+        : "Showing " + (start + 1) + "-" + end + " of " + filtered.length +
+            " matching rows (" + allResults.length + " checked)";
+
+    // Export matches from every page, not just the visible 50 rows.
+    $("downloadButton").disabled = filtered.length === 0;
+    $("resetFilterButton").disabled = activeFilter === "All" && searchTerm === "";
 
     $("pagination").hidden = totalPages <= 1;
     $("pageInfo").textContent = "Page " + currentPage + " of " + totalPages;
@@ -684,18 +690,25 @@ function checkIdentifiers() {
     showInputMessage("Successfully checked " + count.toLocaleString() + " identifiers.", "success");
 }
 
-// 20. Copy unique, normalised valid identifiers.
-async function copyValid() {
-    const valid = [...new Set(allResults.filter(result => result.status === "Valid")
+// 20. Copy unique, normalised identifiers by status from the full batch.
+// Both Copy buttons behave consistently, even if a filter is active.
+function getCopyList(status) {
+    return [...new Set(allResults.filter(result => result.status === status)
         .map(result => result.normalised))];
+}
 
-    if (valid.length === 0) {
-        $("actionMessage").textContent = "There are no valid identifiers to copy.";
+async function copyIdentifiers(status) {
+    const values = getCopyList(status);
+    const label = status.toLowerCase();
+    const button = status === "Invalid" ? $("copyInvalidButton") : $("copyButton");
+
+    if (values.length === 0) {
+        $("actionMessage").textContent = "There are no " + label + " identifiers to copy.";
         return;
     }
 
-    const text = valid.join("\n");
-    const success = "Copied " + valid.length + " unique valid identifiers.";
+    const text = values.join("\n");
+    const success = "Copied " + values.length + " unique " + label + " identifiers from the full batch.";
 
     try {
         if (!navigator.clipboard) throw new Error("Clipboard API unavailable");
@@ -705,7 +718,7 @@ async function copyValid() {
         // Fallback for browsers that restrict the Clipboard API.
         const temporary = document.createElement("textarea");
         temporary.value = text;
-        temporary.setAttribute("aria-label", "Valid identifiers to copy");
+        temporary.setAttribute("aria-label", status + " identifiers to copy");
         temporary.style.position = "fixed";
         temporary.style.left = "-9999px";
         document.body.appendChild(temporary);
@@ -719,11 +732,14 @@ async function copyValid() {
         }
 
         temporary.remove();
-        $("copyButton").focus();
+        button.focus();
         $("actionMessage").textContent = copied ? success
             : "Clipboard access was blocked. Use Download CSV instead.";
     }
 }
+
+function copyValid() { return copyIdentifiers("Valid"); }
+function copyInvalid() { return copyIdentifiers("Invalid"); }
 
 // 21. Quote CSV fields and protect against spreadsheet formula injection.
 function escapeCSV(value) {
@@ -732,13 +748,9 @@ function escapeCSV(value) {
     return '"' + text.replace(/"/g, '""') + '"';
 }
 
-// 22. Export all results (not only the active filter).
-function downloadCSV() {
-    if (allResults.length === 0) {
-        $("actionMessage").textContent = "No results available to download.";
-        return;
-    }
-
+// 22. Export only rows matching the active filter and search.
+// Keeping report creation separate makes it easy to test without a download.
+function buildCSVReport(matching) {
     const headers = [
         "Entry", "Original Input", "Normalised Input", "Identifier Type",
         "Status", "Company / LLP", "Listed", "State", "Year", "Company Type",
@@ -746,7 +758,7 @@ function downloadCSV() {
         "Details", "Verification"
     ];
 
-    const rows = allResults.map(result => [
+    const rows = matching.map(result => [
         result.row, result.original, result.normalised, result.identifierType,
         result.status, result.entity, result.listed, result.state, result.year,
         result.companyType, result.duplicate ? "Yes" : "No", result.firstRow,
@@ -755,7 +767,27 @@ function downloadCSV() {
         "Format check only - Not MCA verified"
     ]);
 
-    const csv = [headers, ...rows].map(row => row.map(escapeCSV).join(",")).join("\r\n");
+    return [headers, ...rows].map(row => row.map(escapeCSV).join(",")).join("\r\n");
+}
+
+// Keep the filter name in the filename without exposing the search query.
+function csvReportFilename(filter, hasSearch = false) {
+    const names = {
+        "All": "all", "Valid": "valid", "Invalid": "invalid",
+        "Needs Review": "needs-review", "LLP": "llp"
+    };
+    return "cin-" + (names[filter] || "all") + (hasSearch ? "-search" : "") + "-report.csv";
+}
+
+function downloadCSV() {
+    const matching = getFilteredResults();
+
+    if (matching.length === 0) {
+        $("actionMessage").textContent = "No matching results available to download.";
+        return;
+    }
+
+    const csv = buildCSVReport(matching);
 
     // A UTF-8 BOM helps spreadsheet applications recognise encoding.
     const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
@@ -763,13 +795,14 @@ function downloadCSV() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "cin-llpin-report-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.download = csvReportFilename(activeFilter, searchTerm !== "");
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    $("actionMessage").textContent = "CSV report prepared with " + allResults.length + " entries.";
+    $("actionMessage").textContent = "CSV prepared with " + matching.length +
+        " matching entries. Filter: " + activeFilter + (searchTerm ? " + search." : ".");
 }
 
 // 23. Import a simple CSV or TXT list.
@@ -1024,87 +1057,98 @@ function clearAll() {
     identifierInput.focus();
 }
 
-// 26. Connect HTML controls to their JavaScript functions.
-$("validationForm").addEventListener("submit", event => {
-    event.preventDefault();
-    checkIdentifiers();
-});
-
-identifierInput.addEventListener("input", () => {
-    uploadRequest++;
-    resetSearch();
-    clearTimeout(inputTimer);
-    inputTimer = setTimeout(updateInputCount, 150);
-    resultsSection.hidden = true;
-    allResults = [];
-    resultsBody.replaceChildren();
-    showInputMessage("");
-});
-
-$("exampleButton").addEventListener("click", loadExamples);
-$("clearButton").addEventListener("click", clearAll);
-$("copyButton").addEventListener("click", copyValid);
-$("downloadButton").addEventListener("click", downloadCSV);
-
-$("uploadButton").addEventListener("click", () => $("fileInput").click());
-$("fileInput").addEventListener("change", event => {
-    const file = event.target.files[0];
-    event.target.value = ""; // Allow the same file to be selected again.
-    uploadFile(file);
-});
-
-$("resultSearch").addEventListener("input", event => {
-    searchTerm = event.target.value.trim().toLowerCase();
-    currentPage = 1;
-    $("actionMessage").textContent = "";
-    renderResults();
-});
-
-$("printButton").addEventListener("click", printReport);
-
-// Works for the Print button and the browser's own Print command.
-window.addEventListener("beforeprint", preparePrintReport);
-window.addEventListener("afterprint", () => $("printReport").replaceChildren());
-
-document.querySelectorAll(".filter").forEach(button => {
-    button.addEventListener("click", () => setFilter(button.dataset.filter));
-});
-
-$("previousButton").addEventListener("click", () => {
-    if (currentPage > 1) {
-        currentPage--;
-        renderResults();
-    }
-});
-
-$("nextButton").addEventListener("click", () => {
-    if (currentPage < Math.ceil(getFilteredResults().length / PAGE_SIZE)) {
-        currentPage++;
-        renderResults();
-    }
-});
-
-// Ctrl + Enter or Command + Enter also submits the input.
-identifierInput.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+// The validation functions can also run on tests.html without the checker UI.
+if (identifierInput) {
+    // 26. Connect HTML controls to their JavaScript functions.
+    $("validationForm").addEventListener("submit", event => {
         event.preventDefault();
         checkIdentifiers();
-    }
-});
+    });
 
-updateInputCount();
+    identifierInput.addEventListener("input", () => {
+        uploadRequest++;
+        resetSearch();
+        clearTimeout(inputTimer);
+        inputTimer = setTimeout(updateInputCount, 150);
+        resultsSection.hidden = true;
+        allResults = [];
+        resultsBody.replaceChildren();
+        showInputMessage("");
+    });
+
+    $("exampleButton").addEventListener("click", loadExamples);
+    $("clearButton").addEventListener("click", clearAll);
+    $("copyButton").addEventListener("click", copyValid);
+    $("copyInvalidButton").addEventListener("click", copyInvalid);
+    $("downloadButton").addEventListener("click", downloadCSV);
+
+    $("uploadButton").addEventListener("click", () => $("fileInput").click());
+    $("fileInput").addEventListener("change", event => {
+        const file = event.target.files[0];
+        event.target.value = ""; // Allow the same file to be selected again.
+        uploadFile(file);
+    });
+
+    $("resultSearch").addEventListener("input", event => {
+        searchTerm = event.target.value.trim().toLowerCase();
+        currentPage = 1;
+        $("actionMessage").textContent = "";
+        renderResults();
+    });
+
+    $("resetFilterButton").addEventListener("click", () => {
+        resetSearch();
+        setFilter("All");
+    });
+
+    $("printButton").addEventListener("click", printReport);
+
+    // Works for the Print button and the browser's own Print command.
+    window.addEventListener("beforeprint", preparePrintReport);
+    window.addEventListener("afterprint", () => $("printReport").replaceChildren());
+
+    document.querySelectorAll(".filter").forEach(button => {
+        button.addEventListener("click", () => setFilter(button.dataset.filter));
+    });
+
+    $("previousButton").addEventListener("click", () => {
+        if (currentPage > 1) {
+            currentPage--;
+            renderResults();
+        }
+    });
+
+    $("nextButton").addEventListener("click", () => {
+        if (currentPage < Math.ceil(getFilteredResults().length / PAGE_SIZE)) {
+            currentPage++;
+            renderResults();
+        }
+    });
+
+    // Ctrl + Enter or Command + Enter also submits the input.
+    identifierInput.addEventListener("keydown", event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            checkIdentifiers();
+        }
+    });
+
+    updateInputCount();
 
 
-// 27. Landing page controls.
-// Start Checking is a normal anchor link. Try Examples runs the same
-// example data through the existing validation function automatically.
-$("heroExamples").addEventListener("click", () => {
-    loadExamples(false);
-    checkIdentifiers();
-    const checker = $("checker");
-    checker.focus({ preventScroll: true });
-    checker.scrollIntoView({ block: "start" });
-});
+    // 27. Landing page controls.
+    // Start Checking is a normal anchor link. Try Examples runs the same
+    // example data through the existing validation function automatically.
+    $("heroExamples").addEventListener("click", () => {
+        loadExamples(false);
+        checkIdentifiers();
+        const checker = $("checker");
+        checker.focus({ preventScroll: true });
+        checker.scrollIntoView({ block: "start" });
+    });
+
+    setupLandingAnimations();
+}
 
 // Only hide a card for its entrance effect if the browser supports
 // scroll observation and the user has not requested reduced motion.
@@ -1129,4 +1173,3 @@ function setupLandingAnimations() {
     });
 }
 
-setupLandingAnimations();

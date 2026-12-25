@@ -24,8 +24,10 @@ The project was built as an internship assignment using plain HTML, CSS and Java
 - Display summary counts and filter by status or LLP.
 - Search results by CIN, LLPIN, company type, state and other decoded fields.
 - Upload a CSV or TXT list directly into the input area.
-- Copy the unique, normalised valid identifiers.
-- Download all results as a CSV report.
+- Copy unique, normalised Valid or Invalid identifiers from the full checked batch.
+- Search validation error reasons as well as identifiers, states and company types; reset filters with one click.
+- Show a clear format-only disclaimer beside results.
+- Download a CSV report containing every result that matches the current filter and search, with a filter-specific filename and detailed reasons.
 - Print or save a clean report as PDF, including every result matching the active filter and search.
 - Use the built-in CIN example to understand each part of the number.
 - Includes a small embedded favicon (no extra file or external asset).
@@ -49,7 +51,8 @@ cin-llpin-checker/
 ├── index.html
 ├── style.css
 ├── script.js
-└── README.md
+├── README.md
+└── tests.html
 ```
 
 ## How to run locally
@@ -84,7 +87,8 @@ The landing page uses CSS gradients, shapes, floating cards and a small JavaScri
 1. Click **Upload CSV / TXT** and choose a UTF-8 file containing your list.
 2. The app fills the textarea without sending the file to a server.
 3. Click **Check identifiers** as usual.
-4. Use **Search results** to find a particular identifier, state or company type. Search works together with the status filters and across every page.
+4. Use **Search results** to find a particular identifier, state, company type or error reason. Search works together with the status filters and across every page.
+5. Click **Reset filters** to return to the full result set without losing your checked entries.
 
 For example, a CSV file may contain:
 
@@ -97,16 +101,34 @@ U72900ZZ2020PTC123456
 
 CSV files with no header are read as a list of cells. If the first row has recognised headers such as CIN, LLPIN or Identifier, only those columns are imported. Standard quoted CSV values and escaped quotation marks are supported. TXT files use the same separators as pasted text. The uploader is intended for simple identifier lists, not arbitrary spreadsheets or the exported validation report.
 
+## Office workflow: export Valid and Invalid lists
+
+After checking a batch, choose a status filter (and optionally search), then click **Download CSV**. All matching rows are included, regardless of pagination.
+
+| Filter | CSV filename (no search) | Contents |
+| --- | --- | --- |
+| All | cin-all-report.csv | All checked entries |
+| Valid | cin-valid-report.csv | Format-valid entries |
+| Invalid | cin-invalid-report.csv | Invalid entries with error reasons |
+| Needs Review | cin-needs-review-report.csv | Entries with unknown reference codes and review reasons |
+| LLP | cin-llp-report.csv | All recognised LLPIN-like entries, regardless of status |
+
+If search is active, the filename includes `-search` and the export contains only rows that also match the search. Each exported row retains its original parsed entry number, original input, normalised input, status, reasons and verification disclaimer.
+
+**Copy Valid** and **Copy Invalid** copy unique normalised identifiers for the chosen status from the full checked batch, independent of search or filter, as plain text. Use filtered CSV instead when you need reasons or a filtered client list. CSV also includes spreadsheet formula escaping.
+
+The summary counts always cover the complete batch. A Valid result means the identifier passes supported format and logical checks; it does not mean the company or LLP is MCA verified.
+
 ## How to print or save a PDF
 
 After checking a list, click **Print / Save report**. The browser's print window opens. Select a printer or choose **Save as PDF**.
 
-The print view removes the input form, action buttons and help section. It includes summary counts, all result rows matching the active filter and search (including rows on other pages), status tags, validation reasons and the format-only disclaimer. The summary counts still cover the complete checked batch. Copy Valid and Download CSV continue to use the full batch, regardless of the selected filter.
+The print view removes the input form, action buttons and help section. It includes summary counts, all result rows matching the active filter and search (including rows on other pages), status tags, validation reasons and the format-only disclaimer. The summary counts still cover the complete checked batch. Download CSV uses the same filter and search as the print report. Copy Valid and Copy Invalid use the full batch.
 
 ## How to deploy on GitHub Pages
 
 1. Create a GitHub repository.
-2. Upload the four project files to the root of the repository.
+2. Upload all five project files to the root of the repository.
 3. Open the repository's Settings and select Pages.
 4. Choose the option to deploy from a branch. Select the branch containing the files (usually `main`) and the root folder.
 5. Save the settings and open the published URL once deployment is complete.
@@ -209,13 +231,18 @@ If there are both confirmed errors and unknown codes, Invalid takes priority. Co
 4. `validateAll()` uses a JavaScript Map to detect repeated normalised identifiers.
 5. `updateSummary()` counts the statuses and LLP entries.
 6. `renderResults()` shows the selected results with pagination.
-7. `copyValid()` copies the unique valid identifiers.
-8. `downloadCSV()` creates a CSV file in the browser, with escaping to reduce spreadsheet formula injection risks.
+7. `copyValid()` and `copyInvalid()` copy unique identifiers by status.
+8. `downloadCSV()` uses `getFilteredResults()`, `buildCSVReport()` and `csvReportFilename()` to export all matching rows with a clear filename and spreadsheet formula escaping.
 9. `uploadFile()` reads a local file and `csvToList()` extracts its identifier cells.
 10. `getFilteredResults()` applies both the selected filter and the text search.
 11. `preparePrintReport()` builds a separate print-only summary and table.
 
 ## Test cases
+
+Open `tests.html` directly in your browser or visit `/tests.html` on the deployed GitHub Pages site. The test page uses the same production `script.js`, runs all 62 agreed validation cases and displays their inputs, expected results, actual results and PASS/FAIL status. It also runs separate office workflow checks for summary counts, filtered exports, filenames, error reasons, duplicate-free copying, CSV import and filtered rows across pages. No external test library is required.
+
+You can use **Run tests again** to repeat the checks during a demonstration.
+
 
 Click **Load Examples** and then **Check identifiers**. The 22 built-in examples should return:
 
@@ -252,7 +279,7 @@ More test examples:
 | HELLO | Invalid - unsupported identifier |
 | ABCDE1234F | Invalid - PAN-like input |
 
-The 62 planned validation cases were run against the JavaScript logic in Node.js and passed. The example counts, filters, unique valid list, duplicate handling for 10,000 entries and CSV escaping were also checked at the logic level. The original version was also tested locally by the project owner, including the example counts and mobile layout. After the final update, all 62 validation cases were run again and passed. Automated logic checks also passed for CSV/TXT upload handling, known CSV headers, quoted fields, combined search and filters, the 10,000-entry limit and print-report content across pages. These checks used Node.js with a simulated DOM; a final local browser smoke test of the new controls and print preview is still recommended. After adding the landing page, all 62 validation cases were rerun and passed, along with the original example summary, the landing Try Examples action, search, upload, batch limits and print report logic. The new landing layout, smooth scrolling and animations should be checked in a real browser before publishing.
+The 62 planned validation cases were run against the JavaScript logic in Node.js and passed. The example counts, filters, unique valid list, duplicate handling for 10,000 entries and CSV escaping were also checked at the logic level. The original version was also tested locally by the project owner, including the example counts and mobile layout. After the final update, all 62 validation cases were run again and passed. Automated logic checks also passed for CSV/TXT upload handling, known CSV headers, quoted fields, combined search and filters, the 10,000-entry limit and print-report content across pages. These checks used Node.js with a simulated DOM; a final local browser smoke test of the new controls and print preview is still recommended. After adding the landing page, all 62 validation cases were rerun and passed, along with the original example summary, the landing Try Examples action, search, upload, batch limits and print report logic. The new landing layout, smooth scrolling and animations should be checked in a real browser before publishing. The office-workflow update passed all 62 original tests and 14 additional office workflow checks using the actual runnable tests.html with a simulated DOM. Separate simulated click tests verified the generated CSV filenames and contents, clipboard payloads, search and reset filters. Final real-browser checks of clipboard permissions and download/print behavior are recommended.
 
 ## Assumptions and limitations
 
@@ -263,7 +290,7 @@ The 62 planned validation cases were run against the JavaScript logic in Node.js
 - All-zero codes and LLPIN letter series are not rejected solely because their official allocation cannot be confirmed.
 - LLPINs do not contain readable state, listing or year information.
 - Duplicate matching is done after normalisation. All occurrences remain in the results.
-- Summary counts include all nonblank entries, including duplicates. Copy Valid removes duplicates; CSV export contains every result.
+- Summary counts include all nonblank entries, including duplicates. Copy Valid and Copy Invalid remove duplicates from their respective full-batch lists; CSV export retains every matching record, including duplicates.
 - Entry numbers count parsed nonblank identifiers, not the original physical line numbers.
 - The batch limit is 10,000 identifiers and 2,000,000 input characters.
 - Very long malformed input is shortened only in the on-screen preview. The CSV retains the original field (with CSV safety escaping where necessary).
@@ -279,7 +306,6 @@ For official company or LLP verification, use the [Ministry of Corporate Affairs
 - Add authorised MCA or official-record integration to verify company existence and status.
 - Improve state, company type and historical industry reference data using authoritative sources.
 - Add an automated browser test suite and more accessibility testing.
-- Add export options for only invalid or review entries.
 
 ## Privacy
 

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIN &amp; LLPIN Checker - Validation Tests</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEVUlEQVR4nLWXT2xUVRTGf+e892Y6LcUmpgT/UCjUJrohoNSqVBIMLjWENLBxYWJi3Ls0Icbowi0xMcaFbNh0oyuVf6YIlKARCamEVDGtgaCoTaBMZ+bNO8fFnWcKzDRDmZ7kTWZu7tzvO98759xzhP/toML7BrBmYOczqI85sgkzEIQVm+LCvLmdqsyenQpr4xFMZEB+cADvHhh7TCT7AJEDgvY8DOy95maO8K1JdnDx93PncxKSg5cGR0fUo69Eo/We1QE3wDtHQSLRCHc3t+yd8tzUZzAeCaA9g7v73SqXVKN+z7IUIYZO+p+bZyAqGoln9VfuzE2dVMCwyoeqSb9n9RQhWR1wAInADXd34RAbd3VJ7+M7h61gF3GK+a7VAV9qbqKxmmVvqsXZHpGoC9w7Ci6ASnjkvmMddxfh9dhVBiUEW+cCToDMoZYG8EggiRs+Aog4COabYoGUTnueOXQl6L5nobeEfXMJrs1DYSkJQCSN8YcrM/cTEKjU0P0jyAtDkBlRX4ns0IkALizR2kU7CB2kXqgiLw8j2zfCv3dgsQbdRYj1bu8b1jkCkcLtKjK6Bd33HFTqIQBjxb6+BAvVsOceDssTkKYR3ARcoFxDNveje7dDmoEZPFLCj07jZ2aglIA9iAIikNahmi4foipQTpEn+tC3dkEcQS2DniI+eQU7Ng29XU3BWxMQoFpH1vchW9ZBas1JqARvewrogVHoKUAlhbVd+OXr2MR5SCKWy/C46aGLKbJtAD3wPBQT/Pg09uVP0FsK0uYK1Q3iKHj+ZF94zz1F/OpN7Mi5kPsiTYOvtQIePuSlocB+oYLsfhoZG4bblUZla+xN6+je7cjm/gBeKsCtReyL01CutYz85QnkeXrlz1A4RKCSouM7kLGnApAqlGvovh3I6Ba4VQl7y7UAfqsCxbjle1+egIUqZicv4xM/QFcS1ispOj4SlPj7dsj1seFAKFZIYuzIOfzqzZYR38zuj4HcEsWO/4LU6uj4jhBc1RR9bRu+8VFk64ZQZACSCJs4j1++Dr1FyKwt8OYK5OaEPP5+BsuVcMAMGdkcvmeNXD82jU9ege5CuAcewForQAOgt4ifnsGgoUQ9yC7cnetrS23L3j4BCIeuaZBw0P0jYa0Y4xf/CLleTFjpbR4jbfwzJ3F2Bqum4Zb77S9s6te2cr21icc4cVvXsTl0F/ELc/jPc+F3IW5cMCvsZZw4dphvux1wDymWN2/uKwcHd2FevZ6dcDeHNnsDa4CaP0QT5y4igvhRXbw28KO7fycaSejbV90MUTHL/sELhzXMaPG7Hpri1Sbh4JloogrvlWcnbyiMR+XZUxfcsrdFIxWJwvAQRrMOPp4hIhIVEs+qny/Mnv00H83IB8XuDS++Kqofi8pWHLyTnboI7n4d84/uzJ35hFCFfUkCNEbmoaFid7buDTXd4/hg6GR9hX2zNNpg5l3kJB4dLs9O3mBJb/wfEFQRdAHzgBUAAAAASUVORK5CYII=">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <style>
+        .test-header { background: var(--navy); color: white; padding: 32px 0; }
+        .test-header h1 { font-size: clamp(24px, 4vw, 36px); margin-bottom: 6px; }
+        .test-header p { color: #D3E1ED; }
+        .test-header a { display: inline-block; margin-bottom: 16px; color: #92EBD9; }
+        .test-main { padding: 28px 0 50px; flex: 1; }
+        .test-panel { padding: 22px; margin-bottom: 24px; }
+        .test-panel h2 { font-size: 20px; margin-bottom: 8px; }
+        .test-panel p { color: var(--muted); }
+        .test-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 15px; }
+        .test-summary { font-size: 20px; font-weight: 700; color: var(--navy); }
+        .test-table-wrap { overflow-x: auto; }
+        .test-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; text-align: left; }
+        .test-table th, .test-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+        .test-table th { background: #EDF3F8; font-weight: 700; color: var(--navy); }
+        .test-table td:nth-child(2) { width: 27%; font-family: Consolas, Monaco, monospace; white-space: pre-wrap; }
+        .test-table td:nth-child(3), .test-table td:nth-child(4) { width: 31%; }
+        .test-table .pass { color: #166534; font-weight: 700; }
+        .test-table .fail { color: #B91C1C; font-weight: 700; }
+        .workflow-list { padding-left: 20px; line-height: 1.9; }
+        .workflow-list .pass { color: #166534; font-weight: 700; }
+        .workflow-list .fail { color: #B91C1C; font-weight: 700; }
+        @media (max-width: 600px) { .test-panel { padding: 16px; } }
+    </style>
+</head>
+<body>
+    <header class="test-header">
+        <div class="container">
+            <a href="index.html">← Back to checker</a>
+            <h1>Validation test suite</h1>
+            <p>62 agreed validation cases plus office workflow checks, run against the project's actual JavaScript functions.</p>
+        </div>
+    </header>
+    <main class="container test-main">
+        <section class="panel test-panel">
+            <div class="test-top">
+                <div>
+                    <h2>Validation cases</h2>
+                    <div class="test-summary" id="testSummary" role="status">Waiting for tests…</div>
+                </div>
+                <button type="button" class="btn btn-primary" id="runTests">Run tests again</button>
+            </div>
+            <p>Expected results follow the documented format-validation policy. They do not prove MCA registration.</p>
+            <noscript><p>Enable JavaScript to run the test suite.</p></noscript>
+            <div class="test-table-wrap" tabindex="0" aria-label="Scrollable validation test cases">
+                <table class="test-table">
+                    <thead>
+                        <tr><th scope="col">#</th><th scope="col">Input</th><th scope="col">Expected result</th><th scope="col">Actual result</th><th scope="col">Test</th></tr>
+                    </thead>
+                    <tbody id="testRows"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel test-panel">
+            <h2>Office workflow checks</h2>
+            <p class="test-summary" id="workflowSummary" role="status"></p>
+            <ul class="workflow-list" id="workflowRows"></ul>
+        </section>
+    </main>
+    <script>
+        // This runner uses the actual parseInput, validateAll and report
+        // functions from script.js. No validation logic is duplicated.
+        const C = "U72900KA2020PTC123456";
+        const L = "AAB-1234";
+
+        function single(input, status, description, verify = () => true) {
+            return {
+                input,
+                expected: status + " — " + description,
+                check: results => results.length === 1 &&
+                    results[0].status === status && verify(results[0])
+            };
+        }
+
+        function reasonContains(result, text) {
+            return getResultMessages(result).join(" ").includes(text);
+        }
+
+        function invalid(input, expectedReason) {
+            return single(input, "Invalid", expectedReason,
+                result => reasonContains(result, expectedReason));
+        }
+
+        function review(input, expectedReason) {
+            return single(input, "Needs Review", expectedReason,
+                result => reasonContains(result, expectedReason));
+        }
+
+        function list(input, description, check) { return { input, expected: description, check }; }
+
+        const testCases = [
+            single("L72900MH2020PLC123456", "Valid", "Listed, Public Limited, Maharashtra", r => r.listed === "Yes - Listed" && r.state === "Maharashtra" && r.companyType === "Public Limited Company"),
+            single(C, "Valid", "Unlisted, Private Limited, Karnataka", r => r.listed === "No - Unlisted" && r.companyType === "Private Limited Company" && r.state === "Karnataka"),
+            single("U72900KA2022OPC123456", "Valid", "One Person Company", r => r.companyType === "One Person Company"),
+            single("U85300DL2021NPL123456", "Valid", "Section 8 category", r => r.companyType.includes("Section 8")),
+            single("U40100DL2010GOI123456", "Valid", "Central Government Company", r => r.companyType.includes("Central Government")),
+            single("U40100KA2010SGC123456", "Valid", "State Government Company", r => r.companyType.includes("State Government")),
+            single(L, "Valid", "LLP; listed, state and year not in LLPIN", r => r.entity === "LLP" && [r.listed, r.state, r.year].every(x => x === "Not in LLPIN")),
+            single("AAA-0001", "Valid", "Serial leading zeros preserved", r => r.parts[2].value === "0001"),
+            single("L99999MH1863PLC000002", "Valid", "Historical year 1863 accepted", r => r.year === "1863"),
+            single("U72900KA2020PTC000001", "Valid", "Registration leading zeros preserved", r => r.parts[5].value === "000001"),
+            single(C.toLowerCase(), "Valid", "Uppercase correction", r => r.corrected && r.normalised === C),
+            single(L.toLowerCase(), "Valid", "Uppercase correction", r => r.corrected && r.normalised === L),
+            single("  " + C + "  ", "Valid", "Surrounding spaces trimmed", r => r.corrected && r.normalised === C),
+            list(C + "\n" + C, "Two Valid entries; second is Duplicate", r => r.length === 2 && r.every(x => x.status === "Valid") && !r[0].duplicate && r[1].duplicate),
+            list(C + "\n" + C.toLowerCase(), "Second is Corrected and Duplicate", r => r.length === 2 && r[1].status === "Valid" && r[1].duplicate && r[1].corrected),
+            list(C + "\n\n" + C, "Blank line ignored; two entries", r => r.length === 2),
+            list(C + "," + C, "Two comma-separated Valid entries", r => r.length === 2 && r.every(x => x.status === "Valid")),
+            list(C + ";" + C, "Two semicolon-separated Valid entries", r => r.length === 2 && r.every(x => x.status === "Valid")),
+            list(C + "\t" + C, "Two tab-separated Valid entries", r => r.length === 2 && r.every(x => x.status === "Valid")),
+            list(C + "\n" + L, "CIN and LLPIN, both Valid", r => r.length === 2 && r.every(x => x.status === "Valid") && r[0].identifierType === "CIN" && r[1].identifierType === "LLPIN"),
+            list(" \n\t ", "Empty input; no results", r => r.length === 0),
+            invalid("U72900KA2020PTC12345", "Found 20"),
+            invalid("U72900KA2020PTC1234567", "Found 22"),
+            invalid("X72900KA2020PTC123456", "Listing status must be L or U"),
+            invalid("U72A00KA2020PTC123456", "Industry code must contain 5 digits"),
+            invalid("U72900K12020PTC123456", "State code must contain 2 letters"),
+            invalid("U72900KA" + String(Math.max(2099, new Date().getFullYear() + 1)) + "PTC123456", "Incorporation year cannot be in the future"),
+            invalid("U72900KA0000PTC123456", "Incorporation year cannot be zero"),
+            invalid("U72900KA20A0PTC123456", "Incorporation year must contain 4 digits"),
+            invalid("U72900KA2020P1C123456", "Company type must contain 3 letters"),
+            invalid("U72900KA2020PTC12A456", "Registration number must contain 6 digits"),
+            invalid("U72900KA2020PTC12345@", "CIN cannot contain special characters"),
+            invalid("U72900KA 2020PTC123456", "CIN cannot contain internal spaces"),
+            review("U72900ZZ2020PTC123456", "Unrecognised state code: ZZ"),
+            review("U72900KA2020XYZ123456", "Unrecognised company type: XYZ"),
+            single("U72900ZZ2020XYZ123456", "Needs Review", "Two unknown reference-code warnings", r => r.warnings.length === 2),
+            single("X72900ZZ" + String(Math.max(2099, new Date().getFullYear() + 1)) + "XYZ123456", "Invalid", "Two errors and two review warnings; Invalid takes priority", r => r.errors.length === 2 && r.warnings.length === 2),
+            ...[["OR", "Odisha"], ["OD", "Odisha"], ["CT", "Chhattisgarh"], ["CG", "Chhattisgarh"], ["TG", "Telangana"], ["TS", "Telangana"], ["UR", "Uttarakhand"], ["UK", "Uttarakhand"]].map(([code, state]) =>
+                single("U72900" + code + "2020PTC123456", "Valid", state + " (" + code + ")", r => r.state === state)),
+            single("U22211PN1872PTC000006", "Valid", "Historical Pune code", r => r.state.includes("Pune")),
+            invalid("AAB1234", "Missing hyphen. Expected AAB-1234"),
+            invalid("AAB-123", "LLPIN must end with exactly 4 digits"),
+            invalid("AAB-12345", "LLPIN must end with exactly 4 digits"),
+            invalid("AAB-12A4", "Last 4 characters must be digits"),
+            invalid("A1B-1234", "First 3 characters must be English letters"),
+            invalid("AB-1234", "LLPIN must start with 3 letters"),
+            invalid("AAB--1234", "LLPIN must contain exactly one hyphen"),
+            invalid("AAB@1234", "Expected a hyphen at position 4"),
+            single("AAB–1234", "Valid", "Unicode dash corrected", r => r.normalised === L && r.corrected),
+            invalid("HELLO", "Input does not match CIN or LLPIN format"),
+            invalid("ABCDE1234F", "Input resembles a PAN"),
+            invalid("1234567890", "Input does not match CIN or LLPIN format"),
+            single("U00000KA2020PTC123456", "Valid", "All-zero industry code; allocation unverified", r => reasonContains(r, "All-zero industry code")),
+            single("U72900KA2020PTC000000", "Valid", "All-zero registration number; allocation unverified", r => reasonContains(r, "All-zero registration number")),
+            single("AAA-0000", "Valid", "All-zero serial; allocation unverified", r => reasonContains(r, "All-zero serial number")),
+            single("ZZZ-9999", "Valid", "LLPIN format only")
+        ];
+
+        function describeActual(results) {
+            if (!results.length) return "No entries";
+
+            return results.map(r => {
+                const tags = [r.duplicate ? "Duplicate" : "", r.corrected ? "Corrected" : ""].filter(Boolean);
+                const name = r.status + (tags.length ? " (" + tags.join(", ") + ")" : "");
+                const details = r.status === "Valid"
+                    ? [r.listed, r.state, r.year, r.companyType].filter(x => x && x !== "—").join("; ")
+                    : [...r.errors, ...r.warnings].join("; ");
+
+                return name + (details ? " — " + details : "") +
+                    (r.notes.length ? " · " + r.notes.join("; ") : "");
+            }).join(" | ");
+        }
+
+        // Extra checks for the actual office workflow, above the 62 agreed cases.
+        function officeWorkflowChecks() {
+            const checks = [];
+            const check = (description, fn) => {
+                let passed = false;
+                try { passed = Boolean(fn()); } catch (_) {}
+                checks.push({ description, passed });
+            };
+            const examples = validateAll(parseInput(EXAMPLES));
+            allResults = examples;
+            activeFilter = "All";
+            searchTerm = "";
+
+            check("Original example summary: 22 total, 13 valid, 7 invalid, 2 review, 5 LLP", () => {
+                const c = getSummaryCounts();
+                return c.total === 22 && c.valid === 13 && c.invalid === 7 && c.review === 2 && c.llp === 5;
+            });
+
+            // Parse the generated report to ensure the correct data is really exported.
+            for (const [filter, count, filename] of [
+                ["All", 22, "cin-all-report.csv"],
+                ["Valid", 13, "cin-valid-report.csv"],
+                ["Invalid", 7, "cin-invalid-report.csv"],
+                ["Needs Review", 2, "cin-needs-review-report.csv"],
+                ["LLP", 5, "cin-llp-report.csv"]
+            ]) {
+                check(filter + " export: " + count + " matching rows and correct filename", () => {
+                    activeFilter = filter;
+                    const report = parseCSV(buildCSVReport(getFilteredResults()));
+                    const rows = report.slice(1);
+                    return rows.length === count &&
+                        csvReportFilename(filter) === filename &&
+                        rows.every(r => filter === "All" ||
+                            (filter === "LLP" ? r[3] === "LLPIN" : r[4] === filter)) &&
+                        (filter !== "Invalid" || rows.every(r => r[13].length > 0));
+                });
+            }
+
+            check("Valid + Karnataka search exports only four matching records", () => {
+                activeFilter = "Valid";
+                searchTerm = "karnataka";
+                const rows = parseCSV(buildCSVReport(getFilteredResults())).slice(1);
+                return rows.length === 4 && rows.every(r => r[4] === "Valid" && r[7] === "Karnataka") &&
+                    csvReportFilename(activeFilter, true) === "cin-valid-search-report.csv";
+            });
+
+            check("Search by error reason finds incorrect registration number", () => {
+                activeFilter = "Invalid";
+                searchTerm = "registration number must contain 6 digits";
+                const matches = getFilteredResults();
+                return matches.length === 1 && matches[0].normalised === "U72900KA2020PTC12A456";
+            });
+
+            check("No search matches means no CSV data rows", () => {
+                activeFilter = "All";
+                searchTerm = "not-a-matching-identifier";
+                return getFilteredResults().length === 0 && parseCSV(buildCSVReport(getFilteredResults())).length === 1;
+            });
+
+            check("Copy Valid and Copy Invalid use full-batch unique values", () => {
+                const valid = getCopyList("Valid"), invalids = getCopyList("Invalid");
+                return valid.length === 12 && invalids.length === 7 &&
+                    valid.every(value => examples.some(r => r.status === "Valid" && r.normalised === value)) &&
+                    invalids.every(value => examples.some(r => r.status === "Invalid" && r.normalised === value));
+            });
+
+            check("CSV report includes all matching rows across multiple pages", () => {
+                allResults = validateAll(parseInput(Array(55).fill(C).join("\n") + "\n" + L));
+                activeFilter = "Valid";
+                searchTerm = "";
+                currentPage = 2;
+                return parseCSV(buildCSVReport(getFilteredResults())).length === 57;
+            });
+
+            check("CSV preserves original entry numbers when filtering", () => {
+                allResults = examples;
+                activeFilter = "Invalid";
+                return parseCSV(buildCSVReport(getFilteredResults()))[1][0] === "14";
+            });
+
+            check("CSV protects formula-like input when opened in spreadsheets", () => {
+                return escapeCSV("=1+1") === '"\'=1+1"';
+            });
+
+            check("CSV import finds identifier column and preserves malformed entries", () => {
+                return csvToList('Name,CIN\n"ACME, Inc.",' + C + '\nOther,HELLO') === C + "\nHELLO";
+            });
+
+            allResults = [];
+            activeFilter = "All";
+            searchTerm = "";
+            currentPage = 1;
+            return checks;
+        }
+
+        function runTestSuite() {
+            const rows = document.getElementById("testRows");
+            rows.replaceChildren();
+            let passed = 0;
+
+            testCases.forEach((test, index) => {
+                let ok = false, actual;
+                try {
+                    const results = validateAll(parseInput(test.input));
+                    actual = describeActual(results);
+                    ok = test.check(results);
+                } catch (error) {
+                    actual = "Error: " + error.message;
+                }
+                if (ok) passed++;
+                const row = document.createElement("tr");
+                [
+                    String(index + 1),
+                    test.input.trim() === "" ? "(blank input)" : test.input.replace(/\t/g, " [TAB] "),
+                    test.expected, actual, ok ? "PASS" : "FAIL"
+                ].forEach((value, column) => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value;
+                    if (column === 4) cell.className = ok ? "pass" : "fail";
+                    row.appendChild(cell);
+                });
+                rows.appendChild(row);
+            });
+
+            document.getElementById("testSummary").textContent = passed + "/" + testCases.length + " validation cases passed";
+
+            const checks = officeWorkflowChecks();
+            const workflowRows = document.getElementById("workflowRows");
+            workflowRows.replaceChildren();
+            checks.forEach(check => {
+                const item = document.createElement("li");
+                const status = document.createElement("span");
+                status.className = check.passed ? "pass" : "fail";
+                status.textContent = check.passed ? "PASS — " : "FAIL — ";
+                item.appendChild(status);
+                item.appendChild(document.createTextNode(check.description));
+                workflowRows.appendChild(item);
+            });
+            document.getElementById("workflowSummary").textContent =
+                checks.filter(c => c.passed).length + "/" + checks.length + " workflow checks passed";
+        }
+
+        // Defer the test run until the shared production script is loaded.
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("runTests").addEventListener("click", runTestSuite);
+            runTestSuite();
+        });
+    </script>
+</body>
+</html>
